@@ -2,7 +2,7 @@
 layout: default
 title: "01 — Azure SQL"
 nav_order: 2
-description: "Deep dive into Azure SQL Database, Managed Instance, and SQL Server on VM — deployment options, feature comparisons, HA, geo-replication, security, migration scenarios, and exam caveats."
+description: "Deep dive into Azure SQL Database, Managed Instance, and SQL Server on VM — deployment options, service and compute tiers, scalability, HA, geo-replication, backup, security, migration scenarios, and exam caveats."
 permalink: /01-azure-sql/
 mermaid: true
 ---
@@ -45,6 +45,7 @@ flowchart LR
 ---
 
 ## Deployment Options Compared
+{: #deployment-options-compared }
 
 | Feature | SQL Database | SQL Managed Instance | SQL Server on VM |
 |---------|-------------|---------------------|-----------------|
@@ -55,23 +56,28 @@ flowchart LR
 | **Linked Servers** | Limited | ✅ | ✅ |
 | **Cross-database queries** | ❌ (elastic query) | ✅ | ✅ |
 | **VNet injection** | ✅ (Private Endpoint) | ✅ (mandatory) | ✅ (VM in VNet) |
-| **Active Directory auth** | ✅ | ✅ | ✅ |
+| **Microsoft Entra ID auth** | ✅ | ✅ | ✅ |
 | **OS access** | ❌ | ❌ | ✅ |
 | **Patching (OS + SQL)** | Automatic | Automatic | Customer |
-| **SSRS / SSAS / SSIS** | ❌ | SSRS (limited) | ✅ (full BI stack) |
+| **SSRS / SSAS / SSIS** | ❌ | ❌ SSRS/SSAS (can host the **SSISDB** catalog for Azure-SSIS IR) | ✅ (full BI stack) |
 | **Log shipping / mirroring** | ❌ | Limited | ✅ |
 | **Auto-tuning** | ✅ | Limited | ❌ |
 | **Serverless compute** | ✅ | ❌ | ❌ |
 | **Hyperscale tier** | ✅ | ❌ | ❌ |
-| **Min deployment time** | Seconds | **~6 hours** | Minutes |
+| **Typical deployment time** | Minutes | **~30 min** (95% of new instances); up to ~4 h zone-redundant | Minutes |
 
-> ⚠️ **Exam Caveat — Managed Instance Provisioning:** SQL Managed Instance takes up to **6 hours** to provision (it deploys into your VNet). If the scenario says "deploy in minutes" or "rapid provisioning", the answer is SQL Database.
+> ⚠️ **Exam Caveat — Managed Instance Provisioning:** The old "Managed Instance takes ~6 hours to deploy" rule is **outdated**. Microsoft now documents that **95% of new instances complete within 30 minutes** in every service tier (zone-redundant instances can take up to ~4 hours; an instance added to an existing instance pool takes under 10 minutes). SQL Database is still the fastest option, so if a scenario stresses "deploy in minutes" with no instance-scope features needed, **SQL Database** remains the best answer.
+
+> 💡 SQL MI does **not** run SSRS. Use **Power BI paginated reports** (or SSRS on a VM, whose catalog databases MI can host).
 
 ---
 
-## Azure SQL Database — Service Tiers
+## Service and Compute Tiers
+{: #service-and-compute-tiers }
 
-### DTU-based Tiers (legacy, simpler)
+> 🎯 **Study guide objective:** *"Recommend a database service tier and compute tier."* Know that these are **two separate choices** in the vCore model.
+
+### DTU-based Purchasing Model (legacy, simpler)
 
 | Tier | Use Case | Max DB Size | Max DTUs |
 |------|----------|-------------|----------|
@@ -79,18 +85,24 @@ flowchart LR
 | **Standard** | Moderate workloads | 1 TB | 3,000 |
 | **Premium** | High IOPS, in-memory OLTP | 4 TB | 4,000 |
 
-### vCore-based Tiers (recommended for production)
+### vCore Service Tiers (recommended for production)
 
-| Tier | Use Case | Highlights |
+| Service Tier | Use Case | Highlights |
 |------|----------|------------|
-| **General Purpose** | Most workloads | Remote storage, up to 80 vCores |
-| **Business Critical** | High IOPS, low latency | Local SSD, built-in read replica, In-Memory OLTP |
-| **Hyperscale** | Very large DBs (up to 100 TB) | Distributed storage, rapid scale-out read replicas |
-| **Serverless** | Intermittent, unpredictable load | Auto-pause/resume, billed per second of use |
+| **General Purpose** | Most workloads | Remote storage; provisioned up to **128 vCores**; max 4 TB |
+| **Business Critical** | High IOPS, low latency | Local SSD, built-in readable secondary, In-Memory OLTP; max 4 TB |
+| **Hyperscale** | Very large or fast-growing DBs | Up to **128 TB** (100 TB per DB inside a Hyperscale elastic pool); distributed page servers; fast backup/restore; HA + named replicas |
+
+### vCore Compute Tiers
+
+| Compute Tier | Available in | Behaviour |
+|--------------|--------------|-----------|
+| **Provisioned** | General Purpose, Business Critical, Hyperscale | Fixed vCores, billed per hour regardless of load |
+| **Serverless** | **General Purpose and Hyperscale only** | Auto-scales vCores between min/max, billed per second of use; **auto-pause** (GA in General Purpose, preview in Hyperscale); General Purpose serverless up to 80 max vCores |
 
 > ⚠️ **Exam Caveat — Business Critical vs General Purpose vs Serverless:**
 > - **Business Critical:** Includes a **free readable secondary replica** (usable for reporting) and uses local SSD storage — it is the correct tier when the scenario mentions **low latency reads** or **in-memory OLTP**.
-> - **Serverless:** The Serverless compute tier can **auto-pause** after a configurable idle period. It is NOT suitable for latency-sensitive applications that cannot tolerate the **cold start delay** on first connection after pause.
+> - **Serverless is a compute tier, not a service tier.** It is not available in Business Critical or the DTU model. It can **auto-pause** after a configurable idle period, so it is NOT suitable for latency-sensitive applications that cannot tolerate the **cold start delay** on first connection after pause.
 
 ---
 
@@ -107,23 +119,44 @@ An **Elastic Pool** is a shared compute and storage resource that multiple SQL D
 
 ---
 
+## Scalability
+{: #scalability }
+
+> 🎯 **Study guide objective:** *"Recommend a solution for database scalability."*
+
+| Pattern | How it scales | Typical scenario |
+|---------|---------------|------------------|
+| **Scale up / down** | Change service objective (vCores / DTUs); short reconnect at switchover | Predictable growth, seasonal peaks |
+| **Serverless compute** | Automatic vCore scaling between min and max | Intermittent, unpredictable load |
+| **Read scale-out** | Route `ApplicationIntent=ReadOnly` connections to the built-in readable replica (Premium / Business Critical) | Offload reporting from the primary at no extra cost |
+| **Hyperscale replicas** | Up to 4 **HA replicas** plus **named replicas** for independent read scale-out | Large read-heavy workloads |
+| **Elastic pools** | Share resources across many databases | Multi-tenant SaaS |
+| **Horizontal sharding** | Split data across databases with **elastic database tools** (shard map manager, elastic query, Elastic Jobs) | Very large multi-tenant apps beyond a single DB |
+| **Geo-replicas** | Readable secondaries in other regions | Global read workloads |
+
+---
+
 ## High Availability
 {: #high-availability }
 
-### SQL Database HA Tiers
+### SQL Database HA Architecture
 
-| Tier | HA Architecture | SLA |
-|------|----------------|-----|
-| **General Purpose** | Remote storage + replica (HA pair) | **99.99%** |
-| **Business Critical** | 3–4 node Always On AG, local SSD | **99.99%** (+ free readable secondary) |
-| **Hyperscale** | Page servers + distributed replicas | **99.99%** |
-| **Serverless** | Same as General Purpose | **99.99%** |
+| Tier | HA Architecture | Zone redundancy |
+|------|----------------|-----------------|
+| **Basic / Standard (DTU)** | Remote storage + compute failover | ❌ |
+| **General Purpose** | Remote storage + stateless compute failover | ✅ |
+| **Premium / Business Critical** | Always On AG — 3–4 replicas on local SSD (+ free readable secondary) | ✅ |
+| **Hyperscale** | Page servers + 0–4 HA replicas | ✅ (requires **≥ 1 HA replica**) |
+
+> ⚠️ **Exam Caveat — Zone Redundancy:** To survive a **datacenter / availability-zone failure** inside a region, enable **zone redundancy** (General Purpose, Premium/Business Critical, Hyperscale — not Basic/Standard). Zone-redundant configurations carry a higher SLA than locally redundant ones. Zone-redundant HA has an RTO under 30 seconds with RPO 0. Zone redundancy protects against zone failures; **geo-replication / failover groups** protect against **regional** failure.
+
+> 💡 SQL Database's base SLA is **99.99%**; zone-redundant Premium/Business Critical deployments are higher, and Hyperscale availability depends on the number of HA replicas. Check the current [SLA for Online Services](https://www.microsoft.com/licensing/docs/view/Service-Level-Agreements-SLA-for-Online-Services) for exact figures.
 
 ### SQL Managed Instance HA
 
 | Configuration | SLA |
 |--------------|-----|
-| Single instance (General Purpose) | **99.99%** |
+| Single instance (General Purpose / Next-gen GP) | **99.99%** |
 | Single instance (Business Critical) | **99.99%** + readable secondary |
 | Instance pool | **99.99%** |
 
@@ -142,31 +175,35 @@ An **Elastic Pool** is a shared compute and storage resource that multiple SQL D
 
 ## Geo-Replication & Business Continuity
 
+> 🎯 **Study guide objectives:** *"Recommend a backup and recovery solution for databases"* and *"Recommend a high availability solution for relational data."*
+
 ### Active Geo-Replication (SQL Database only)
 
-Creates up to **4 readable secondary replicas** in different regions. Secondaries are readable and can be used to offload read workloads. Failover is **manual** or triggered by the application.
+Creates up to **4 readable secondary replicas** in different regions. Secondaries are readable and can be used to offload read workloads. Failover is initiated by the customer or the application.
 
 | Property | Detail |
 |----------|--------|
-| Available on | SQL Database (vCore and DTU Premium) |
+| Available on | **All SQL Database service tiers** (Basic, Standard, Premium, General Purpose, Business Critical, Hyperscale) — primary and secondary must use the same service tier |
+| Not available on | **SQL Managed Instance** (use failover groups instead) |
 | Max secondaries | 4 per primary |
-| Replication | Asynchronous (RPO typically < 5 seconds) |
-| Failover | Manual or app-initiated |
+| Replication | Asynchronous |
+| Failover | Customer / app-initiated; RTO typically < 60 s |
 | Read scale-out | ✅ Secondaries are readable |
 
-### Auto-Failover Groups
+### Failover Groups
 
-Wraps Active Geo-Replication with a **listener endpoint** (read-write and read-only) that automatically redirects connections after failover. Available for both SQL Database and SQL Managed Instance.
+Wraps geo-replication with **listener endpoints** (read-write and read-only) that automatically redirect connections after failover. Available for both SQL Database and SQL Managed Instance.
 
 | Property | Detail |
 |----------|--------|
 | Available on | SQL Database + SQL Managed Instance |
 | Listener DNS | Single endpoint survives failover |
-| Failover policy | Automatic or manual |
-| RPO | Typically < 5 seconds |
-| RTO | Typically < 30 seconds (automatic policy) |
+| Failover policy | **Customer-managed** (recommended) or **Microsoft-managed** |
+| Microsoft-managed grace period | **≥ 1 hour** — Microsoft fails over all groups in the affected region at once |
+| RTO (customer-managed failover) | Typically **< 60 seconds** |
+| RPO | Seconds (asynchronous replication; Business Critical with geo-replication documents a 5 s RPO / 30 s RTO guarantee) |
 
-> ⚠️ **Exam Caveat — Auto-Failover Groups vs Active Geo-Replication:** Auto-Failover Groups provide a **single connection string** that survives regional failover — applications don't need to change endpoints. Active Geo-Replication requires the **application to detect failover and reconnect** to the secondary endpoint. If the scenario says "transparent failover" or "no application changes required", the answer is **Auto-Failover Groups**.
+> ⚠️ **Exam Caveat — Failover Groups vs Active Geo-Replication:** Failover groups provide a **single connection string** that survives regional failover — applications don't need to change endpoints. Active geo-replication requires the **application to reconnect** to the secondary endpoint. If the scenario says "transparent failover" or "no application changes required", the answer is **failover groups**. If it needs failover within minutes, use a **customer-managed** policy — a Microsoft-managed failover waits at least the 1-hour grace period.
 
 ### Point-in-Time Restore (PITR)
 
@@ -176,25 +213,37 @@ All Azure SQL tiers automatically back up and retain logs to support PITR.
 |------|------------------|---------------|
 | Basic | 7 days | 7 days |
 | Standard / General Purpose | 7 days | **35 days** |
-| Premium / Business Critical | 7 days | **35 days** |
+| Premium / Business Critical / Hyperscale | 7 days | **35 days** |
 
 ### Long-Term Retention (LTR)
 
 Stores full backups in Azure Blob Storage for up to **10 years**. Configured separately from PITR.
 
+### Geo-Restore & Backup Storage Redundancy
+
+| Option | Detail |
+|--------|--------|
+| **Backup storage redundancy** | LRS, ZRS, or **GRS / RA-GRS** (default for most tiers) — choose at creation |
+| **Geo-restore** | Restore the latest geo-replicated backup into **any region** — requires geo-redundant backup storage |
+| **Geo-restore RTO / RPO** | Minutes to hours (SQL Database); MI documents ~12 h RTO / 1 h RPO |
+
+> ⚠️ **Exam Caveat — Cheapest regional DR:** If the scenario accepts **hours** of downtime and data loss and wants the lowest cost, use **geo-restore** from geo-redundant backups. If it needs **seconds to minutes**, use **active geo-replication** or **failover groups**.
+
 ---
 
 ## Security
+{: #security }
 
 | Feature | SQL Database | Managed Instance | SQL on VM |
 |---------|-------------|-----------------|-----------|
 | **Microsoft Entra ID auth** | ✅ | ✅ | ✅ |
-| **Always Encrypted (with secure enclaves, encryption-in-transit)** | ✅ | ✅ | ✅ |
+| **Always Encrypted (encryption in use; secure enclaves optional)** | ✅ | ✅ | ✅ |
 | **Transparent Data Encryption (TDE, encryption-at-rest)** | ✅ (on by default) | ✅ (on by default) | Manual |
-| **Dynamic Data Masking (DDM)** | ✅ | ✅ | ❌ |
+| **TLS (encryption-in-transit)** | ✅ | ✅ | ✅ |
+| **Dynamic Data Masking (DDM)** | ✅ | ✅ | ✅ (SQL Server 2016+) |
 | **Row-Level Security** | ✅ | ✅ | ✅ |
-| **Advanced Threat Protection** | ✅ | ✅ | ❌ (Defender) |
-| **Vulnerability Assessment** | ✅ | ✅ | ❌ |
+| **Threat protection** | ✅ Defender for Azure SQL | ✅ Defender for Azure SQL | ✅ Defender for SQL servers on machines |
+| **Vulnerability Assessment** | ✅ | ✅ | ✅ (Defender for SQL servers on machines + SQL IaaS Agent extension) |
 | **Private Endpoint** | ✅ | ✅ (VNet-native) | ✅ (VM in VNet) |
 | **Customer-managed keys (CMK)** | ✅ | ✅ | ✅ |
 | **Auditing to Log Analytics** | ✅ | ✅ | Manual |
@@ -202,14 +251,22 @@ Stores full backups in Azure Blob Storage for up to **10 years**. Configured sep
 ---
 
 ## Migration Scenarios
+{: #migration-scenarios }
+
+> 🎯 **Study guide objective:** *"Recommend a solution for migrating databases."*
 
 | Source | Recommended Target | Tool |
 |--------|-------------------|------|
-| SQL Server on-prem, minimal changes | SQL Managed Instance | Azure Database Migration Service |
-| SQL Server on-prem, full compatibility | SQL Server on VM | Azure Migrate |
+| Assess SQL Server estate before migrating | Any | **Azure Migrate** (discovery + SQL assessment / right-sizing) |
+| SQL Server on-prem, minimal changes, **near-zero downtime** | SQL Managed Instance | **Managed Instance link** (online, distributed AG) |
+| SQL Server on-prem → MI from backups (online or offline) | SQL Managed Instance | **Log Replay Service (LRS)** or native backup/restore from Blob |
+| SQL Server on-prem → MI / SQL DB / SQL VM, managed migration service | Any Azure SQL target | **Azure Database Migration Service** (portal, PowerShell, CLI; or via SQL Server enabled by Azure Arc) |
+| SQL Server on-prem, full compatibility / OS access | SQL Server on VM | Azure Migrate, backup/restore, or DMS |
 | Greenfield cloud-native app | SQL Database | Azure Portal / ARM / Bicep |
-| SQL Server + SSIS packages | SQL on VM or ADF (replace SSIS) | Azure Migrate + ADF |
-| SQL Server + SQL Agent jobs | SQL Managed Instance | Azure DMS |
+| SQL Server + SSIS packages | SQL on VM or ADF (replace SSIS) | Azure Migrate + ADF **Azure-SSIS IR** |
+| SQL Server + SQL Agent jobs | SQL Managed Instance | MI link / LRS / DMS |
+
+> ⚠️ **Exam Caveat — Azure Data Studio is retired:** Azure Data Studio and its **Azure SQL migration extension were retired on February 28, 2026**. Don't pick them as the migration tool. For the lowest downtime to SQL MI, choose the **Managed Instance link**.
 
 ---
 
@@ -219,14 +276,17 @@ Stores full backups in Azure Blob Storage for up to **10 years**. Configured sep
 |----------|--------|
 | Migrate on-prem SQL Server with SQL Agent jobs | **SQL Managed Instance** |
 | Need full OS access to the SQL Server host | **SQL Server on VM** |
-| Serverless, auto-pause for dev/test | **SQL Database Serverless** |
-| DB size > 4 TB in a managed service | **SQL Database Hyperscale** (up to 100 TB) |
-| Readable secondary included, no extra cost | **SQL Database Business Critical** |
-| Transparent failover, no app code change | **Auto-Failover Groups** |
+| Serverless, auto-pause for dev/test | **SQL Database — General Purpose, serverless compute tier** |
+| DB size > 4 TB in a managed service | **SQL Database Hyperscale** (up to 128 TB) |
+| Readable secondary included, no extra cost | **SQL Database Business Critical** (read scale-out) |
+| Survive an availability-zone outage | **Zone-redundant** SQL Database / MI |
+| Transparent regional failover, no app code change | **Failover groups** (customer-managed policy) |
 | Backup retention > 35 days | **Long-Term Retention (LTR)** |
+| Cheapest cross-region recovery, hours of RTO acceptable | **Geo-restore** (geo-redundant backup storage) |
 | Many small tenant DBs, variable load | **Elastic Pool** |
 | Needs SSRS, SSAS, full BI stack | **SQL Server on VM** |
-| Fastest provisioning of a managed SQL service | **SQL Database** (seconds vs MI's ~6 hours) |
+| Fastest provisioning of a managed SQL service | **SQL Database** (minutes; MI typically ~30 min) |
+| Near-zero-downtime migration to MI | **Managed Instance link** |
 
 ---
 

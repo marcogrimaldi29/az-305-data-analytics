@@ -2,7 +2,7 @@
 layout: default
 title: "06 — Azure IoT"
 nav_order: 7
-description: "Deep dive into Azure IoT — core concepts (linked services, datasets, pipelines, activities, integration runtimes, triggers), feature comparisons with Synapse Pipelines, security features, monitoring, pricing model, and common exam scenarios."
+description: "Deep dive into Azure IoT — IoT Hub capabilities, protocols, device twins, Basic vs Standard tiers, message routing, Device Provisioning Service, IoT Central (retiring), IoT Edge, Azure IoT Operations, security, and common exam scenarios."
 permalink: /06-azure-iot/
 mermaid: true
 ---
@@ -28,9 +28,9 @@ mermaid: true
 Azure IoT is a suite of services for connecting, monitoring, and managing IoT devices at scale, then routing device telemetry into analytics and action pipelines. The two main IoT platform services are:
 
 - **Azure IoT Hub** — PaaS service for bidirectional device communication, routing, and management. Full developer control.
-- **Azure IoT Central** — SaaS fully managed IoT application platform. Code-free device management and dashboards.
+- **Azure IoT Central** — SaaS fully managed IoT application platform. Code-free device management and dashboards. **Retiring:** no new applications since **September 23, 2026**; existing apps run until **September 20, 2029**.
 
-Additional supporting services include **Device Provisioning Service (DPS)**, **Azure Digital Twins**, **Azure Sphere** (OS-level device security), and **Azure IoT Edge** (local compute on devices).
+Additional supporting services include **Azure IoT Operations** (Arc-enabled edge data plane, GA), **Device Provisioning Service (DPS)**, **Azure Digital Twins**, **Azure Sphere** (OS-level device security), and **Azure IoT Edge** (local compute on devices).
 
 ```mermaid
 flowchart LR
@@ -116,22 +116,22 @@ A JSON document in the cloud that represents the **desired state** (set by the b
 
 ## IoT Hub Tiers
 
-| Tier | Max Messages/Day | Max Devices | Features |
+| Tier | Max Messages/Day (per unit) | Max Devices | Features |
 |------|-----------------|-------------|---------|
-| **Free** | 8,000 | 500 | Dev/test only |
-| **Basic (B1–B3)** | 400K – 300M | Unlimited | D2C only, no C2D, no Device Twin queries |
-| **Standard (S1–S3)** | 400K – 300M | Unlimited | Full features: C2D, Device Twin, Direct Methods, File Upload |
+| **Free** | 8,000 | 500 | Dev/test only; **cannot be upgraded** to a paid tier |
+| **Basic (B1–B3)** | 400K – 300M | Unlimited | D2C telemetry, per-device identity, message routing + enrichments, Event Grid integration, **file upload**, DPS |
+| **Standard (S1–S3)** | 400K – 300M | Unlimited | Everything in Basic **+ C2D messages, device & module twins, direct methods, IoT Edge, IoT Plug and Play, jobs** |
 
 > ⚠️ **Exam Caveat — Basic vs Standard Tier:**
-> - **Basic tier**: Device-to-Cloud messages **only**. No Cloud-to-Device commands, no Device Twin queries, no Direct Methods.
+> - **Basic tier**: one-way, device-to-cloud. No Cloud-to-Device commands, **no device twins**, no Direct Methods, **no IoT Edge**. File upload *is* included.
 > - **Standard tier**: Full bidirectional capabilities.
-> - If the scenario requires **sending commands to devices** or **querying device state**, the answer is **Standard tier**.
+> - If the scenario requires **sending commands to devices**, **device state (twins)**, or **IoT Edge**, the answer is **Standard tier**.
 
 ### Units Scaling
 
 Each tier supports multiple units (e.g., S1 × 10 = 4 million messages/day). Units scale linearly — you cannot mix tiers after creation.
 
-> ⚠️ **Exam Caveat — Tier Upgrade:** You can upgrade from Basic to Standard, or scale up units, **without recreating** the IoT Hub. You **cannot downgrade** from Standard to Basic.
+> ⚠️ **Exam Caveat — Tier Upgrade:** You can upgrade from Basic to Standard, or scale up units, **without recreating** the IoT Hub (partition count stays the same). You **cannot downgrade** from Standard to Basic, and a **Free** hub cannot be upgraded at all.
 
 ---
 
@@ -141,11 +141,14 @@ IoT Hub **Message Routing** sends incoming device messages to different endpoint
 
 | Endpoint Type | Notes |
 |--------------|-------|
-| **Built-in (Event Hubs-compatible endpoint)** | Default; all messages go here if no routing rules match |
+| **Built-in (Event Hubs-compatible endpoint)** | Default; receives messages that match no route while the **fallback route** is enabled |
 | **Azure Event Hubs** | Custom Event Hub namespace |
 | **Azure Service Bus Queue/Topic** | For command-and-control patterns |
-| **Azure Blob Storage** | Archive telemetry directly |
+| **Azure Storage (Blob / ADLS Gen2)** | Archive telemetry directly |
 | **Azure Cosmos DB** | Direct device-to-Cosmos write |
+| **Microsoft Fabric Eventstreams** | Stream into Fabric Real-Time Intelligence |
+
+Limits: up to **10 custom endpoints** and **100 routes** per paid hub.
 
 Routing rules use a SQL-like condition on message properties or body:
 
@@ -153,7 +156,7 @@ Routing rules use a SQL-like condition on message properties or body:
 temperatureAlert = true AND deviceType = 'sensor'
 ```
 
-> ⚠️ **Exam Caveat — Routing vs Event Grid:** IoT Hub message routing is **pull-based** (endpoint polls) and routes to a fixed set of endpoint types. For dynamic event-driven reactions (e.g., trigger a function when a device connects/disconnects), use **IoT Hub + Azure Event Grid** (IoT Hub publishes lifecycle events to Event Grid).
+> ⚠️ **Exam Caveat — Routing vs Event Grid:** IoT Hub message routing **pushes** messages to a fixed set of endpoint types (IoT Hub needs write access to each endpoint); endpoints don't poll. It is designed for **telemetry**. For dynamic event-driven reactions (e.g., trigger a function when a device connects/disconnects), use **IoT Hub + Azure Event Grid** (IoT Hub publishes lifecycle events to Event Grid).
 
 ---
 
@@ -176,6 +179,8 @@ DPS enables **zero-touch, just-in-time provisioning** of devices to the right Io
 
 IoT Central is a **fully managed, SaaS IoT application platform** that reduces the time to build, manage, and connect IoT solutions — without requiring IoT expertise.
 
+> 🛑 **Retirement notice:** Microsoft announced on **September 23, 2026** that Azure IoT Central is "evolving". **New applications can no longer be created** from that date. Existing applications keep working until **September 20, 2029**. Microsoft recommends **IoT Hub + Device Provisioning Service + Microsoft Fabric** (plus **Azure Device Registry** where applicable) for new solutions. ([Learn](https://learn.microsoft.com/azure/iot-central/core/iot-central-evolution))
+
 | Aspect | IoT Hub | IoT Central |
 |--------|---------|-------------|
 | **Type** | PaaS — developer-controlled | SaaS — managed application |
@@ -186,7 +191,7 @@ IoT Central is a **fully managed, SaaS IoT application platform** that reduces t
 | **Customisation** | Full | Limited |
 | **Best for** | Custom enterprise IoT solutions | Rapid deployment, non-dev teams |
 
-> ⚠️ **Exam Caveat — IoT Central vs IoT Hub:** If the scenario says "fastest time to production", "no custom code", or "operations team manages devices", the answer is **IoT Central**. If the scenario requires custom processing, full protocol control, or deep integration, the answer is **IoT Hub**.
+> ⚠️ **Exam Caveat — IoT Central vs IoT Hub:** Older exam items answer "fastest time to production", "no custom code", or "operations team manages devices" with **IoT Central**. Because IoT Central no longer accepts new applications, a **new design** should use **IoT Hub + DPS**, with **Microsoft Fabric** (Real-Time Intelligence, dashboards) for analytics and visualization. If the scenario requires custom processing, full protocol control, or deep integration, the answer is **IoT Hub**.
 
 ---
 
@@ -201,6 +206,11 @@ IoT Edge runs Azure services and custom logic **directly on IoT devices** as con
 | **Connectivity** | Edge device appears as a single device to IoT Hub; leaf devices connect through it |
 | **Offline capability** | ✅ Local processing continues if cloud connectivity is lost |
 | **Use cases** | Local ML inference, data filtering before cloud ingestion, latency-sensitive control |
+| **Tier requirement** | IoT Hub **Standard** |
+
+### Azure IoT Operations
+
+**Azure IoT Operations** (GA) is a unified data plane for the edge that runs on **Azure Arc-enabled Kubernetes**. It includes an MQTT broker, connectors (e.g., OPC UA) and data flows that send industrial data to Event Hubs or Microsoft Fabric. Think of it for **industrial / OT scenarios at the edge** managed through Azure Arc. IoT Edge is the classic per-device container runtime.
 
 ---
 
@@ -227,7 +237,9 @@ IoT Edge runs Azure services and custom logic **directly on IoT devices** as con
 | Set persistent configuration on a device | **Device Twin desired properties** |
 | Immediate synchronous command to an online device | **Direct Method** |
 | Zero-touch factory provisioning across multiple IoT Hubs | **Device Provisioning Service (DPS)** |
-| No-code IoT solution, business user manages devices | **Azure IoT Central** |
+| No-code IoT solution, business user manages devices | **Azure IoT Central** for existing apps only (retiring) — new designs: **IoT Hub + DPS + Microsoft Fabric** |
+| Upload large files from devices on the cheapest tier | **IoT Hub Basic** (file upload is included) |
+| Industrial edge data plane on Arc-enabled Kubernetes | **Azure IoT Operations** |
 | Local ML inference on device, offline resilience | **Azure IoT Edge** |
 | Route temperature alerts to Service Bus, archive all to Blob | **IoT Hub Message Routing** (multiple endpoints) |
 | React to device connect/disconnect events | **IoT Hub + Event Grid** (lifecycle events) |

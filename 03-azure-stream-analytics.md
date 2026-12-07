@@ -2,7 +2,7 @@
 layout: default
 title: "03 — Azure Stream Analytics"
 nav_order: 4
-description: "Deep dive into Azure Stream Analytics — core concepts (jobs, inputs, outputs, windowing), feature comparisons with Synapse Streaming, security features, monitoring, pricing model, and common exam scenarios."
+description: "Deep dive into Azure Stream Analytics — streaming units (SU V2), inputs and outputs, windowing functions, temporal joins, scaling, networking and security, and common exam scenarios."
 permalink: /03-azure-stream-analytics/
 mermaid: true
 ---
@@ -60,25 +60,26 @@ flowchart LR
 
 ## Core Concepts
 
-### Streaming Units (SUs)
-The unit of compute for an ASA job. Each SU provides approximately **1 MB/s** of input throughput for simple queries.
+### Streaming Units (SU V2)
+The unit of compute for an ASA job. The current model is **SU V2** (the older SU V1 model is being deprecated): **1 SU V2 = 1 streaming node**.
 
-| SUs | Approx Input Throughput |
-|-----|------------------------|
-| 1 SU | ~1 MB/s |
-| 6 SU | ~6 MB/s |
-| 192 SU | ~192 MB/s (max default) |
+| Property | Value |
+|----------|-------|
+| Smallest allocations | 1/3, 2/3, then whole SU V2 |
+| Max per job | **66 SU V2** (~400 MB/s) |
+| Approx input throughput | Up to **~7 MB/s per SU V2** for simple, well-partitioned queries (Learn's own examples use more conservative figures) |
+| Dedicated cluster | **12–66 SU V2** |
 
-> ⚠️ **Exam Caveat:** SU allocation can be changed **while the job is running** (scale up/down without stopping). However, the job must be **stopped to change the number of partitions** in the input source.
+> ⚠️ **Exam Caveat:** SU allocation can be changed **while the job is running** (scale up/down without stopping). However, the job must be **stopped to change the number of partitions** in the input source. The old "192 SU" maximum refers to the legacy SU V1 model.
 
 ### Inputs
 
 | Input Type | Source | Purpose |
 |------------|--------|---------|
-| **Stream input** | Event Hubs, IoT Hub | Real-time event stream |
-| **Reference input** | Blob Storage | Static lookup data joined to the stream |
+| **Stream input** | Event Hubs, IoT Hub, Blob Storage / ADLS Gen2, **Apache Kafka** | Real-time event stream |
+| **Reference input** | Blob Storage / ADLS Gen2, **Azure SQL Database** | Slowly changing lookup data joined to the stream |
 
-> ⚠️ **Exam Caveat:** Reference data from Blob is loaded at **job start** and refreshed on a configurable schedule. It is NOT live-updated — it is for relatively static lookup tables (e.g., device metadata, product catalogue).
+> ⚠️ **Exam Caveat:** Reference data is loaded at **job start** and refreshed by path pattern (Blob/ADLS) or on a configurable refresh interval (SQL Database). It is NOT live-updated — it is for relatively static lookup tables (e.g., device metadata, product catalogue). If the lookup data lives in a relational store and changes periodically, use the **Azure SQL Database reference input** with a refresh interval.
 
 ### Outputs
 ASA supports a rich set of output adapters. Key exam outputs:
@@ -178,9 +179,9 @@ AND DATEDIFF(minute, A, B) BETWEEN 0 AND 5
 |-------|-------|
 | **1.0** | Original; legacy behaviour |
 | **1.1** | Improved array handling, datetime |
-| **1.2** | Current default; geo-spatial functions, improved timestamp |
+| **1.2** | Latest and recommended; geodetic geo-spatial behaviour, improved AMQP / timestamp handling |
 
-> ⚠️ **Exam Caveat:** Set compatibility level to **1.2** for new jobs. The exam may reference behaviour differences between levels — 1.2 is always the preferred answer for new workloads.
+> ⚠️ **Exam Caveat:** Microsoft recommends the **latest compatibility level (1.2)** for new jobs. The exam may reference behaviour differences between levels — 1.2 is always the preferred answer for new workloads.
 
 ---
 
@@ -204,7 +205,7 @@ ASA scales by partitioning both the input and the query:
 |---------|--------|
 | **Partition key** | Must align between input (Event Hub partition key) and ASA `PARTITION BY` clause |
 | **Embarrassingly parallel** | Query is fully parallelised when partition key aligns end-to-end input→query→output |
-| **Max SUs** | 192 SUs (default); higher via support request |
+| **Max SUs** | 66 SU V2 per job; larger or isolated workloads use a **Stream Analytics dedicated cluster** |
 | **Edge jobs** | ASA can run on **Azure IoT Edge** devices for local processing before cloud ingestion |
 
 ---
@@ -213,8 +214,9 @@ ASA scales by partitioning both the input and the query:
 
 | Feature | Detail |
 |---------|--------|
-| **Managed Identity** | Authenticate to Event Hubs, IoT Hub, Storage, SQL without storing keys |
-| **Private Endpoints** | ASA can connect to inputs/outputs via managed private endpoints |
+| **Managed Identity** | Authenticate to Event Hubs, IoT Hub, Storage, SQL without storing keys; works with "Allow trusted Microsoft services" on the resource firewall |
+| **Managed Private Endpoints** | Available on a **Stream Analytics dedicated cluster** — the cluster connects to inputs/outputs privately |
+| **VNet integration** | A standard job can be **injected into your own subnet** (available in a subset of regions) to reach private resources |
 | **Encryption at rest** | AES-256 for job definitions and state |
 | **CMK** | Customer-managed key support for job state encryption |
 
@@ -232,7 +234,9 @@ ASA scales by partitioning both the input and the query:
 | Join streaming device data with static device metadata | ASA **Reference Data input** (Blob) |
 | Process events at the IoT edge before sending to cloud | **ASA on IoT Edge** |
 | Geofencing alert when vehicle leaves a zone | ASA **ST_WITHIN** geo-spatial function |
-| Scale ASA job without stopping it | Adjust **Streaming Units** (live scaling) |
+| Scale ASA job without stopping it | Adjust **Streaming Units (SU V2)** (live scaling) |
+| ASA must reach an Event Hub locked down to private endpoints | **VNet integration** for the job, or a **dedicated cluster** with managed private endpoints |
+| Enrich stream with lookup data stored in a SQL table that changes hourly | **Azure SQL Database reference input** with refresh interval |
 | Stream telemetry to both SQL and Power BI simultaneously | ASA supports **multiple outputs** per job |
 
 ---

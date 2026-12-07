@@ -6,8 +6,8 @@
 [![marcogrimaldi29.com](https://img.shields.io/badge/Blog-marcogrimaldi29.com-blue?logo=rss)](https://marcogrimaldi29.com)
 [![AZ-305 Main Notes](https://img.shields.io/badge/AZ--305-Main%20Notes-blue?logo=microsoftazure)](https://marcogrimaldi29.com/az-305-study-notes/)
 
-> - 🎯 **Purpose:** Deep-dive study notes covering six Azure Data & Analytics services heavily tested in the **AZ-305: Designing Microsoft Azure Infrastructure Solutions** exam.
-> - 📅 **Version:** 2026
+> - 🎯 **Purpose:** Deep-dive study notes covering six Azure Data & Analytics services (plus Microsoft Fabric) tested in the **AZ-305: Designing Microsoft Azure Infrastructure Solutions** exam.
+> - 📅 **Version:** 2026 — aligned to the AZ-305 **skills measured as of April 17, 2026**
 > - ✍ **Author:** [Marco Grimaldi](https://www.linkedin.com/in/marco-grimaldi29/)
 > - 🌐 **Published:** [🥽 AZ-305: Data & Analytics Services — Deep Dive](https://marcogrimaldi29.com/az-305-data-analytics/)
 > - 🔗 **Companion repos:** [📘 AZ-305 Study Notes](https://marcogrimaldi29.com/az-305-study-notes/) · [🥽 AZ-305: Azure Compute Services — Deep Dive](https://marcogrimaldi29.com/az-305-compute/) · [🥽 AZ-305: Azure Messaging Services — Deep Dive](https://marcogrimaldi29.com/az-305-messaging/) · [🥽 AZ-305: Migration, HA & BCDR — Deep Dive](https://marcogrimaldi29.com/az-305-bcdr/)
@@ -25,6 +25,7 @@
 | 🏭 **Azure Synapse Analytics** | Unified Analytics Platform | Data warehousing + big-data analytics in one workspace |
 | 🧱 **Azure Databricks** | Apache Spark Analytics | Collaborative Spark-based data engineering, ML, and streaming |
 | 📡 **Azure IoT** | IoT Platform | Device connectivity, management, routing, and telemetry ingestion |
+| 🧵 **Microsoft Fabric** | SaaS Analytics Platform | OneLake, mirroring, lakehouse/warehouse, real-time intelligence and Power BI on one capacity |
 
 ---
 
@@ -41,7 +42,8 @@ az-305-data-analytics/
 ├── 05-azure-databricks.md           ← Azure Databricks deep dive
 ├── 06-azure-iot.md                  ← Azure IoT deep dive
 ├── 07-feature-comparison.md         ← Side-by-side comparisons & decision tables
-└── 08-exam-caveats-cheatsheet.md    ← Exam traps, decision tree, quick-fire facts
+├── 08-exam-caveats-cheatsheet.md    ← Exam traps, decision tree, quick-fire facts
+└── 09-microsoft-fabric.md           ← Microsoft Fabric deep dive (OneLake, mirroring, positioning)
 ```
 
 ---
@@ -58,7 +60,8 @@ az-305-data-analytics/
 | 🏭 Synapse Analytics Docs | [Synapse overview](https://learn.microsoft.com/en-us/azure/synapse-analytics/overview-what-is) |
 | 🧱 Azure Databricks Docs | [Databricks on Azure](https://learn.microsoft.com/en-us/azure/databricks/introduction/) |
 | 📡 Azure IoT Hub Docs | [IoT Hub overview](https://learn.microsoft.com/en-us/azure/iot-hub/iot-concepts-and-iot-hub) |
-| 🧪 Free Practice Assessment | [Practice Assessment](https://learn.microsoft.com/en-us/credentials/certifications/exams/az-305/practice/assessment?assessment-type=practice&assessmentId=15) |
+| 🧵 Microsoft Fabric Docs | [What is Microsoft Fabric?](https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview) |
+| 🧪 Free Practice Assessment | [Practice Assessment (AI Skills Navigator)](http://aka.ms/AZ305-PA) · [Legacy Learn assessment — no longer updated](https://aka.ms/AZ305-LearnPA) |
 
 ---
 
@@ -68,8 +71,10 @@ az-305-data-analytics/
 - 🔄 Understand when **ADF vs Synapse Pipelines vs Databricks** is the right ETL tool
 - 💰 Know **Synapse Serverless vs Dedicated** — the cost model difference is exam-critical
 - 📐 Know **Stream Analytics windowing types** — Tumbling, Hopping, Sliding, Session
-- ⚡ Understand the **IoT Hub tier limits** and when IoT Central replaces IoT Hub
+- ⚡ Understand the **IoT Hub tier limits** (Basic vs Standard) — and that **IoT Central is retiring** (no new apps since Sep 23, 2026)
 - 🔐 Know **Databricks Unity Catalog** vs workspace-level security
+- 🛢️ Distinguish SQL **service tiers** (General Purpose / Business Critical / Hyperscale) from **compute tiers** (provisioned / serverless)
+- 🧵 Know where **Microsoft Fabric** (OneLake, mirroring) now replaces older patterns such as Synapse Link
 - 📊 Memorise **SLA values** — scenario questions test availability math
 
 ---

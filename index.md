@@ -2,7 +2,7 @@
 layout: home
 title: AZ-305 Data & Analytics Services Deep Dive
 nav_order: 1
-description: "Deep dive study notes covering six Azure Data & Analytics services heavily tested in the AZ-305: Designing Microsoft Azure Infrastructure Solutions exam."
+description: "Deep dive study notes covering six Azure Data & Analytics services (plus Microsoft Fabric) tested in the AZ-305: Designing Microsoft Azure Infrastructure Solutions exam."
 permalink: /
 mermaid: true
 ---
@@ -19,8 +19,8 @@ mermaid: true
 [Start Studying →](/az-305-data-analytics/01-azure-sql/){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
 [View on GitHub](https://github.com/marcogrimaldi29/az-305-data-analytics){: .btn .fs-5 .mb-4 .mb-md-0 }
 
-> - 🎯 **Purpose:** Deep-dive study notes covering six Azure Data & Analytics services heavily tested in the **AZ-305: Designing Microsoft Azure Infrastructure Solutions** exam.
-> - 📅 **Version:** 2026
+> - 🎯 **Purpose:** Deep-dive study notes covering six Azure Data & Analytics services (plus Microsoft Fabric) tested in the **AZ-305: Designing Microsoft Azure Infrastructure Solutions** exam.
+> - 📅 **Version:** 2026 — aligned to the AZ-305 **skills measured as of April 17, 2026**
 > - ✍ **Author:** [Marco Grimaldi](https://www.linkedin.com/in/marco-grimaldi29/)
 > - 🌐 **Published:** [🥽 AZ-305: Data & Analytics Services — Deep Dive](https://marcogrimaldi29.com/az-305-data-analytics/)
 > - 🔗 **Companion repos:** [📘 AZ-305 Study Notes](https://marcogrimaldi29.com/az-305-study-notes/) · [🥽 AZ-305: Azure Compute Services — Deep Dive](https://marcogrimaldi29.com/az-305-compute/) · [🥽 AZ-305: Azure Messaging Services — Deep Dive](https://marcogrimaldi29.com/az-305-messaging/) · [🥽 AZ-305: Migration, HA & BCDR — Deep Dive](https://marcogrimaldi29.com/az-305-bcdr/)
@@ -30,7 +30,7 @@ mermaid: true
 
 ## 🗺 What's in This Repository?
 
-This companion repository to the [AZ-305 Study Notes](https://marcogrimaldi29.com/az-305-study-notes/) zooms into **Azure Data & Analytics** — a cluster of services spanning relational databases, data integration, real-time stream processing, big-data warehousing, unified analytics, and IoT ingestion.
+This companion repository to the [AZ-305 Study Notes](https://marcogrimaldi29.com/az-305-study-notes/) zooms into **Azure Data & Analytics** — a cluster of services spanning relational databases, data integration, real-time stream processing, big-data warehousing, unified analytics, IoT ingestion, and the Microsoft Fabric SaaS analytics platform.
 
 | File | Coverage |
 |------|----------|
@@ -42,17 +42,36 @@ This companion repository to the [AZ-305 Study Notes](https://marcogrimaldi29.co
 | [📡 06 — Azure IoT](06-azure-iot.md) | IoT Hub, IoT Central, DPS, Device Twins, routing, tiers |
 | [📊 07 — Feature Comparison](07-feature-comparison.md) | Side-by-side tables: ETL vs streaming, SQL options, analytics layers |
 | [🎯 08 — Exam Caveats & Cheatsheet](08-exam-caveats-cheatsheet.md) | Decision trees, exam traps, quick-fire numbers, final checklist |
+| [🧵 09 — Microsoft Fabric](09-microsoft-fabric.md) | OneLake, capacities, mirroring, Fabric vs Synapse vs Databricks |
 
 ---
 
 ## 🔑 Why Data & Analytics Matters for AZ-305
 
-Data services surface across **all four exam domains**:
+Data services surface across **all four exam domains** of the study guide (skills measured as of April 17, 2026):
 
-- **Domain 2 — Data Storage Solutions (25–30%):** Choosing between Azure SQL options; relational vs NoSQL; data warehouse vs data lake
-- **Domain 4 — Infrastructure Solutions (30–35%):** IoT architecture, stream processing pipelines, analytics platform design
-- **Business Continuity:** SQL Geo-replication, Synapse failover, IoT Hub failover
-- **Well-Architected Framework:** Cost optimisation between Synapse serverless vs dedicated; right-sizing Databricks clusters
+| Domain | Weight | Where data & analytics shows up |
+|--------|--------|---------------------------------|
+| **Design identity, governance, and monitoring solutions** | 25–30% | Routing diagnostic logs from data services, managed identities, Key Vault-backed secrets, governance with Unity Catalog / Microsoft Purview |
+| **Design data storage solutions** | 20–25% | Relational storage (Azure SQL), service and compute tiers, scalability, data protection, **data integration and data analysis** (ADF, Synapse, Databricks, Stream Analytics, Fabric) |
+| **Design business continuity solutions** | 15–20% | Backup and recovery for databases (PITR, LTR, geo-restore), HA for relational data (zone redundancy, failover groups) |
+| **Design infrastructure solutions** | 30–35% | Event-driven and messaging architectures (IoT Hub, Stream Analytics), batch processing, **migrating databases** |
+
+### 🧭 Skills Measured → Where to Study
+
+| Study guide objective | Go to |
+|-----------------------|-------|
+| Recommend a solution for storing relational data | [01 — Azure SQL § Deployment Options](01-azure-sql.md#deployment-options-compared) |
+| Recommend a database service tier and compute tier | [01 — Azure SQL § Service & Compute Tiers](01-azure-sql.md#service-and-compute-tiers) |
+| Recommend a solution for database scalability | [01 — Azure SQL § Scalability](01-azure-sql.md#scalability) |
+| Recommend a solution for data protection | [01 — Azure SQL § Security](01-azure-sql.md#security) |
+| Recommend a solution for data integration | [02 — ADF](02-azure-data-factory.md) · [04 — Synapse](04-azure-synapse-analytics.md) · [05 — Databricks](05-azure-databricks.md) · [09 — Fabric](09-microsoft-fabric.md) · [07 § ETL](07-feature-comparison.md#etl--data-integration) |
+| Recommend a solution for data analysis | [03 — Stream Analytics](03-azure-stream-analytics.md) · [04 — Synapse](04-azure-synapse-analytics.md) · [05 — Databricks](05-azure-databricks.md) · [09 — Fabric](09-microsoft-fabric.md) |
+| Recommend a backup and recovery solution for databases | [01 — Azure SQL § Geo-Replication & Business Continuity](01-azure-sql.md#geo-replication--business-continuity) |
+| Recommend a high availability solution for relational data | [01 — Azure SQL § High Availability](01-azure-sql.md#high-availability) |
+| Recommend a messaging / event-driven architecture | [06 — Azure IoT](06-azure-iot.md) · [03 — Stream Analytics](03-azure-stream-analytics.md) |
+| Recommend a solution for migrating databases | [01 — Azure SQL § Migration Scenarios](01-azure-sql.md#migration-scenarios) |
+| Recommend a logging / monitoring solution | Monitoring sections in [02](02-azure-data-factory.md#monitoring--management) and [04](04-azure-synapse-analytics.md#monitoring) |
 
 > ⚠️ The exam frequently presents **architecture scenarios** where multiple services overlap — knowing exactly when to use Stream Analytics vs Databricks vs Synapse, or SQL Database vs Managed Instance vs SQL on VM, is where marks are won or lost.
 
@@ -69,6 +88,7 @@ Data services surface across **all four exam domains**:
 | All exam traps in one place | [08 — Exam Caveats](08-exam-caveats-cheatsheet.md) |
 | Azure SQL HA & SLA options | [01 — Azure SQL § High Availability](01-azure-sql.md#high-availability) |
 | Synapse Dedicated vs Serverless SQL pools | [04 — Synapse § SQL Pools](04-azure-synapse-analytics.md#sql-pools) |
+| Fabric vs Synapse vs Databricks | [09 — Fabric § Decision Table](09-microsoft-fabric.md#fabric-vs-synapse-vs-databricks) |
 
 ---
 
