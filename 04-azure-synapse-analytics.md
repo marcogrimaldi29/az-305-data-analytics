@@ -2,7 +2,7 @@
 layout: default
 title: "04 — Azure Synapse Analytics"
 nav_order: 5
-description: "Deep dive into Azure Synapse Analytics — core concepts (linked services, datasets, pipelines, activities, integration runtimes, triggers), feature comparisons with Synapse Pipelines, security features, monitoring, pricing model, and common exam scenarios."
+description: "Deep dive into Azure Synapse Analytics — dedicated and serverless SQL pools, Apache Spark pools, Synapse Pipelines vs ADF, Synapse Link and Fabric mirroring, security, monitoring, SLA, and common exam scenarios."
 permalink: /04-azure-synapse-analytics/
 mermaid: true
 ---
@@ -29,6 +29,8 @@ Azure Synapse Analytics is a **unified analytics platform** that brings together
 
 It is Azure's **evolution of Azure SQL Data Warehouse (SQL DW)**, significantly extended with Apache Spark, serverless query, integrated pipelines, and direct links to operational databases.
 
+> 💡 **Synapse vs Microsoft Fabric:** Synapse remains generally available and supported, but Microsoft now directs **new** analytics projects to **Microsoft Fabric** (OneLake, Fabric Data Warehouse, Fabric Spark, mirroring). Several Synapse features already point to Fabric replacements. For example, Synapse Link for Cosmos DB is no longer supported for new projects. See [09 — Microsoft Fabric](/az-305-data-analytics/09-microsoft-fabric/).
+
 ```mermaid
 flowchart TD
     subgraph Studio["Synapse Studio (unified UI)"]
@@ -42,7 +44,7 @@ flowchart TD
     subgraph Storage["Data Layer"]
         ADLS2["ADLS Gen2\n(primary data lake)"]
         COSMOS["Cosmos DB\n(via Synapse Link)"]
-        SQLDB["Azure SQL DB / SQL MI\n(via Synapse Link)"]
+        SQLDB["Azure SQL DB / SQL Server 2022\n(via Synapse Link)"]
     end
     Studio --> Storage
     EXT["External Tools\n(Power BI, Azure ML, Purview)"] --> Studio
@@ -65,7 +67,7 @@ A **massively parallel processing (MPP) relational data warehouse** built for la
 | Pause/resume | ✅ Compute can be paused (you pay for storage only) |
 | Best for | Scheduled analytics, large structured datasets, complex SQL queries |
 | Distribution | Hash, round-robin, or replicated per table |
-| Max table size | Unlimited (ADLS Gen2-backed) |
+| Max table size | Unlimited for columnstore tables |
 
 > ⚠️ **Exam Caveat — Pause to Save Cost:** Dedicated SQL Pool compute can be **paused when not in use** — you continue paying only for storage. This is a key cost optimisation the exam tests. However, pausing means a **warm-up delay** when resuming — unsuitable for always-on BI tools.
 
@@ -85,12 +87,13 @@ An **on-demand query engine** that lets you query files in ADLS Gen2 (Parquet, C
 | Best for | Ad-hoc exploration, data lake queries, building views over files |
 | Supported formats | Parquet, CSV, JSON, Delta Lake, ORC |
 | External tables | Can create external tables over ADLS files for BI tool connectivity |
-| Max query duration | 24 hours |
+| Max query duration | **30 minutes** (fixed limit) |
+| Writing data | No tables or DML, but **CETAS** (`CREATE EXTERNAL TABLE AS SELECT`) can write query results to storage |
 
 > ⚠️ **Exam Caveat — Dedicated vs Serverless SQL Pool:**
 > - **Dedicated** = provisioned, billed by DWU-hour, best for **regular scheduled workloads with predictable query patterns**
 > - **Serverless** = on-demand, billed per TB scanned, best for **ad-hoc, infrequent, or exploratory queries on the data lake**
-> - Serverless cannot ingest or write data — it is **read-only** (queries external data)
+> - Serverless has **no local storage, tables, or DML**. It queries external files, and can only **export** results to the lake via **CETAS**. It is not a data-ingestion engine.
 
 ---
 
@@ -101,7 +104,7 @@ A **fully managed Spark cluster** within Synapse for big-data processing, data e
 | Property | Detail |
 |----------|--------|
 | Cluster management | ✅ Fully managed; auto-start and auto-stop |
-| Languages | PySpark, Scala, .NET Spark, SparkR, SQL |
+| Languages | PySpark, Scala, SparkR, Spark SQL (**.NET for Apache Spark** is not supported on Spark 3.3+ runtimes) |
 | Auto-scale | ✅ Scales nodes up/down based on workload |
 | Auto-pause | ✅ Cluster pauses after configurable idle period |
 | Delta Lake | ✅ Native support |
@@ -125,28 +128,30 @@ Functionally identical to **Azure Data Factory** (shared codebase). Synapse Pipe
 
 ### Integration Runtime in Synapse Pipelines
 
-Synapse Pipelines support the same **Azure IR** and **Self-hosted IR** types as ADF, but with two important restrictions that are frequently tested:
+Synapse Pipelines support the same **Azure IR** and **Self-hosted IR** types as ADF, with restrictions that are frequently tested:
 
 | IR Type | Supported in Synapse Pipelines? | Notes |
 |---------|--------------------------------|-------|
 | **Azure IR** | ✅ Yes | Cloud-to-cloud movement and Data Flows; default IR |
 | **Self-hosted IR** | ✅ Yes (limited) | On-premises / private network access; **cannot be shared** |
-| **Azure-SSIS IR** | ❌ No | ADF only — for running SSIS packages natively |
+| **Azure-SSIS IR** | ⚠️ Limited | Learn pages disagree (the IR concepts page says not supported; the SSIS IR pages say supported with limitations). ADF is the fully featured home |
 
-**Synapse Pipelines IR limitations vs ADF:**
+**Documented differences vs ADF** ([source](https://learn.microsoft.com/azure/synapse-analytics/data-integration/concepts-data-factory-differences)):
 
 | Capability | Azure Data Factory | Synapse Pipelines |
 |------------|-------------------|-------------------|
-| Shared self-hosted IR (linked across workspaces) | ✅ Supported | ❌ Not supported |
-| Azure-SSIS IR (SSIS package execution) | ✅ Supported | ❌ Not supported |
-| Cross-region data flows | ✅ Supported | ❌ Not supported |
-| Data sharing across factory / workspace instances | ✅ Supported | ❌ Not supported |
+| Integration runtime sharing (across factories) | ✅ Supported | ❌ Not supported |
+| Cross-region IR for Data Flows | ✅ Supported | ❌ Not supported |
+| Power Query activity | ✅ Supported | ❌ Not supported |
+| Global parameters | ✅ Supported | ❌ Not supported |
+| ARM-template deployment of pipelines | ✅ Supported | ❌ Not supported |
+| Monitoring of Spark jobs for Data Flows | ❌ Not supported | ✅ Supported |
 
-> ⚠️ **Exam Caveat — Synapse Pipelines IR Limitations:** Although Synapse Pipelines and ADF share the same engine, Synapse Pipelines has four IR-related gaps the exam exploits:
-> - **No Azure-SSIS IR:** If the scenario involves running or migrating SSIS packages, **ADF is the only valid answer** — Synapse Pipelines cannot host an Azure-SSIS IR.
-> - **No shared self-hosted IR:** In ADF, a single self-hosted IR node can be shared (linked) across multiple data factories, reducing infrastructure costs. Synapse workspaces cannot share a self-hosted IR — each workspace must install and manage its own.
-> - **No cross-region data flows:** ADF can execute Mapping Data Flows in a region different from the data source. Synapse Pipelines cannot, which matters for data residency and latency scenarios.
-> - **No cross-workspace data sharing:** ADF supports sharing datasets and linked services across factories. Synapse workspaces are isolated — data sharing must be handled via ADLS Gen2 or Synapse Link instead.
+> ⚠️ **Exam Caveat — Synapse Pipelines Limitations:** Although Synapse Pipelines and ADF share the same engine, the exam exploits the gaps:
+> - **SSIS packages:** Pick **ADF + Azure-SSIS IR**. It is the documented, fully featured lift-and-shift path.
+> - **No shared self-hosted IR:** In ADF, a single self-hosted IR node can be shared (linked) across multiple data factories, which reduces infrastructure costs. Synapse workspaces cannot share a self-hosted IR — each workspace must install and manage its own.
+> - **No cross-region Data Flow IR:** ADF can execute Mapping Data Flows on an Azure IR in a different region. Synapse Pipelines cannot, which matters for data residency and latency scenarios.
+> - **ADF-only authoring features:** Power Query activity, global parameters, and ARM-template deployment.
 
 ---
 
@@ -154,13 +159,13 @@ Synapse Pipelines support the same **Azure IR** and **Self-hosted IR** types as 
 
 Synapse Link creates a **near-real-time analytical replica** of operational databases in Synapse — enabling HTAP (Hybrid Transactional/Analytical Processing) without impacting the source database's performance.
 
-| Source | Notes |
-|--------|-------|
-| **Azure Cosmos DB** | GA; analytical store mirrors Cosmos DB data automatically |
-| **Azure SQL Database** | GA; change feed replicated to Synapse |
-| **SQL Server 2022** | GA; on-premises SQL Server link to Synapse |
+| Source | Status | Microsoft's current recommendation |
+|--------|--------|------------------------------------|
+| **Azure Cosmos DB** | **No longer supported for new projects** (deprecation announced March 2026; retirement planned March 2029) | **Azure Cosmos DB mirroring in Microsoft Fabric** (GA) |
+| **Azure SQL Database** | Supported | Use **Fabric mirroring** instead of Synapse Link |
+| **SQL Server 2022** | Supported | Use **Fabric mirroring** (SQL Server 2016+) instead of Synapse Link |
 
-> ⚠️ **Exam Caveat:** Synapse Link for Cosmos DB uses a **separate analytical store** that is columnar and does NOT consume Cosmos DB RUs for analytical queries. This is the correct answer when the scenario says "run analytics on Cosmos DB data without affecting OLTP performance".
+> ⚠️ **Exam Caveat — Analytics on operational data without impacting OLTP:** The design goal is unchanged: analytics on a **columnar replica** that does **not consume Cosmos DB RUs** or source compute. Older questions expect **Synapse Link for Cosmos DB** (analytical store). For **new designs**, Microsoft recommends **Fabric mirroring**, which replicates Cosmos DB, Azure SQL Database, SQL MI or SQL Server into **OneLake** as Delta tables. Fabric compute used for the replication itself is free. If both appear as options in a new-design scenario, prefer Fabric mirroring.
 
 ---
 
@@ -210,15 +215,17 @@ Synapse Link creates a **near-real-time analytical replica** of operational data
 | Ad-hoc queries on Parquet files in a data lake | **Serverless SQL Pool** (pay-per-TB) |
 | Machine learning feature engineering on raw data | **Apache Spark Pool** |
 | Reduce cost — warehouse only used 8h/day | **Pause Dedicated SQL Pool** outside business hours |
-| Analytics on Cosmos DB without using RUs | **Synapse Link for Cosmos DB** (analytical store) |
+| Analytics on Cosmos DB without using RUs | **Fabric mirroring for Cosmos DB** (new designs); Synapse Link for Cosmos DB in existing deployments |
 | Query data lake with Power BI, no provisioning | **Serverless SQL Pool** + external tables |
 | Complex ETL with Spark transformations in Synapse | **Synapse Pipelines + Notebook Activity** |
 | Row-level security on warehouse data | **Dedicated SQL Pool** row-level security |
 | Unified platform for DW + Spark + pipelines | **Azure Synapse Analytics workspace** |
 | Hash vs round-robin distribution on fact table | **Hash distribution** on the join key |
-| Migrate on-premises SSIS packages — use Synapse or ADF? | **ADF** — Azure-SSIS IR is not available in Synapse Pipelines |
+| Migrate on-premises SSIS packages — use Synapse or ADF? | **ADF** — the fully featured Azure-SSIS IR home |
 | Ingest data from on-premises SQL Server into Synapse, IR shared across teams | **ADF** with shared self-hosted IR — Synapse Pipelines cannot share a self-hosted IR |
+| Export serverless query results back to the lake as Parquet | **Serverless SQL Pool CETAS** |
+| New greenfield lakehouse + warehouse + BI on one SaaS platform | **Microsoft Fabric** (see 09) |
 
 ---
 
-[← 03 — Azure Stream Analytics](/az-305-data-analytics/03-azure-stream-analytics/) | [04 — Azure Databricks →](/az-305-data-analytics/05-azure-databricks/)
+[← 03 — Azure Stream Analytics](/az-305-data-analytics/03-azure-stream-analytics/) | [05 — Azure Databricks →](/az-305-data-analytics/05-azure-databricks/)

@@ -25,15 +25,15 @@ mermaid: true
 
 ## ⚠️ The Most Dangerous Exam Traps
 
-### Trap 1 — SQL Managed Instance takes ~6 hours to provision
-> ❌ "Deploy SQL Managed Instance quickly for a demo"
-> ✅ SQL MI provisions in **~6 hours** — use SQL Database for fast provisioning
+### Trap 1 — Serverless is a compute tier, not a service tier
+> ❌ "Choose the Serverless service tier with Business Critical features"
+> ✅ **Service tiers** = General Purpose / Business Critical / Hyperscale. **Compute tiers** = provisioned / serverless. Serverless exists only in **General Purpose and Hyperscale**
 
-Managed Instance deploys into a customer VNet and undergoes full cluster provisioning. If the scenario requires rapid deployment, the answer is **SQL Database**.
+The study guide asks you to *"recommend a database service tier and compute tier"* — two separate decisions. Also note that the old "SQL MI takes ~6 hours to provision" trap is **outdated**: 95% of new instances now deploy in about **30 minutes** (zone-redundant up to ~4 hours). SQL Database is still the fastest to provision.
 
 ---
 
-### Trap 2 — SQL Database Basic tier does NOT have FIFO SQL Agent
+### Trap 2 — SQL Database does NOT support SQL Server Agent
 > ❌ "Migrate on-prem SQL Server with SQL Agent jobs to SQL Database"
 > ✅ SQL Database does NOT support SQL Server Agent — use **SQL Managed Instance**
 
@@ -41,11 +41,11 @@ SQL Agent, CLR, cross-database queries, and linked servers are only available in
 
 ---
 
-### Trap 3 — Auto-Failover Groups vs Active Geo-Replication
+### Trap 3 — Failover Groups vs Active Geo-Replication
 > ❌ "Use Active Geo-Replication for transparent failover — no app changes"
-> ✅ Active Geo-Replication requires the **app to detect failover and reconnect**. For transparent failover with a single connection string, use **Auto-Failover Groups**
+> ✅ Active Geo-Replication requires the **app to reconnect** to the secondary. For transparent failover with a single connection string, use **failover groups**
 
-Auto-Failover Groups provide a listener endpoint that survives regional failover automatically.
+Failover groups provide listener endpoints that survive regional failover. Prefer the **customer-managed** failover policy. A Microsoft-managed failover waits at least the **1-hour grace period** and fails over every group in the region at once.
 
 ---
 
@@ -92,7 +92,7 @@ Schedule triggers fire at a point in time regardless of previous runs. Tumbling 
 
 ### Trap 9 — Stream Analytics Reference Data is NOT live
 > ❌ "Use Stream Analytics reference data for real-time device metadata lookups"
-> ✅ Reference data is loaded from **Blob storage at job start** and refreshed on a schedule — it is **not live**
+> ✅ Reference data is loaded from **Blob / ADLS Gen2 or Azure SQL Database** at job start and refreshed on a schedule — it is **not live**
 
 For truly live lookup data, push the lookup into a stream input instead, or use an Azure Function output to call an external API.
 
@@ -106,11 +106,11 @@ Storage is always billed. Cost optimisation means pausing compute during off-hou
 
 ---
 
-### Trap 11 — Synapse Serverless SQL Pool is read-only
+### Trap 11 — Synapse Serverless SQL Pool is not an ingestion engine
 > ❌ "Use Synapse Serverless SQL Pool to ingest and store data"
-> ✅ Serverless SQL Pool **cannot write data** — it queries external files in ADLS Gen2
+> ✅ Serverless SQL Pool has **no local tables or DML** — it queries external files in ADLS Gen2. It can only **export query results** to the lake with **CETAS**. Queries are capped at **30 minutes**
 
-For writing data to the data lake, use ADF Copy Activity, Spark Pool, or Synapse Pipelines.
+For ingesting or transforming data into the lake, use ADF Copy Activity, Spark Pool, or Synapse Pipelines.
 
 ---
 
@@ -124,17 +124,17 @@ Job clusters are ephemeral — they start, run the job, then terminate. They use
 
 ### Trap 13 — Databricks Unity Catalog requires Premium
 > ❌ "Set up Unity Catalog for data governance on a Standard-tier workspace"
-> ✅ Unity Catalog, Delta Live Tables, and column-level security all require **Databricks Premium**
+> ✅ Unity Catalog, Lakeflow pipelines (formerly Delta Live Tables), serverless compute and column-level security all require **Databricks Premium**
 
-Standard tier has workspace-level RBAC only. Premium adds cross-workspace governance via Unity Catalog.
+The Standard tier is **end of life**: no new Standard workspaces since April 1, 2026, and existing ones are being auto-upgraded to Premium from October 1, 2026. Unity Catalog is **enabled automatically** on new workspaces.
 
 ---
 
 ### Trap 14 — IoT Hub Basic tier has no Cloud-to-Device
 > ❌ "Use IoT Hub Basic to send firmware update commands to devices"
-> ✅ Basic tier supports **Device-to-Cloud only**. Cloud-to-Device messages, Device Twin, and Direct Methods all require **Standard tier**
+> ✅ Basic tier is **one-way (device-to-cloud)**. Cloud-to-Device messages, device twins, Direct Methods and IoT Edge all require **Standard tier**
 
-If the scenario involves any form of back-end-to-device communication or state management, the answer is Standard.
+If the scenario involves any form of back-end-to-device communication or state management, the answer is Standard. Basic *does* include message routing, Event Grid integration, **file upload** and DPS.
 
 ---
 
@@ -154,46 +154,76 @@ DPS allows devices to self-register at first boot using certificates or TPM atte
 
 ---
 
+### Trap 17 — IoT Central is retiring
+> ❌ "Build a new no-code IoT solution on Azure IoT Central"
+> ✅ IoT Central accepts **no new applications since September 23, 2026** (existing apps run until September 20, 2029). New designs use **IoT Hub + DPS + Microsoft Fabric**
+
+Older practice questions may still expect IoT Central for "no-code / fastest time to value". Treat it as legacy for new architectures.
+
+---
+
+### Trap 18 — Synapse Link for Cosmos DB is not for new projects
+> ❌ "Enable Synapse Link for a new Cosmos DB analytics design"
+> ✅ Synapse Link for Cosmos DB is **no longer supported for new projects**. Use **Cosmos DB mirroring in Microsoft Fabric**
+
+Both give you a columnar analytical copy that doesn't consume transactional RUs. Mirroring lands the data in OneLake as Delta tables.
+
+---
+
+### Trap 19 — Zone redundancy ≠ geo-replication
+> ❌ "Use active geo-replication to survive a single availability-zone failure"
+> ✅ **Zone redundancy** protects against a zone/datacenter failure in-region (RPO 0). **Geo-replication / failover groups** protect against a **regional** outage
+
+Zone redundancy is available for General Purpose, Premium/Business Critical and Hyperscale (≥ 1 HA replica) — not Basic/Standard.
+
+---
+
 ## 📋 Must-Memorise Numbers
 
 ### Azure SQL Limits
 
 | Property | Value |
 |----------|-------|
-| SQL Database max DB size (Hyperscale) | **100 TB** |
+| SQL Database max DB size (Hyperscale) | **128 TB** (100 TB inside a Hyperscale elastic pool) |
 | SQL Database max DB size (General Purpose / Business Critical) | **4 TB** |
-| SQL Managed Instance provisioning time | **~6 hours** |
+| SQL Database General Purpose max vCores (provisioned / serverless) | **128 / 80** |
+| SQL Managed Instance provisioning time | **~30 min** for 95% of new instances (zone-redundant up to ~4 h) |
+| SQL MI max storage (GP / Next-gen GP / BC) | **16 TB / 32 TB / up to 16 TB** |
 | PITR max retention | **35 days** |
 | LTR max retention | **10 years** |
 | Elastic Pool max databases (Standard) | **500** |
-| Active Geo-Replication max secondaries | **< 5s** |
-| Auto-Failover Group RTO (automatic) | **< 30s** |
+| Active Geo-Replication max secondaries | **4** |
+| Geo-replication / customer-managed failover group RTO | **< 60 s** (typical) |
+| Microsoft-managed failover group grace period | **≥ 1 hour** |
+| Zone-redundant HA RTO / RPO | **< 30 s / 0** |
 
 ### Synapse Analytics Limits
 
 | Property | Value |
 |----------|-------|
 | Dedicated SQL Pool max DWUs | **DW30000c** |
-| Serverless SQL Pool max query duration | **24 hours** |
+| Serverless SQL Pool max query duration | **30 minutes** |
 | Synapse SLA | **99.9%** |
 
 ### Stream Analytics Limits
 
 | Property | Value |
 |----------|-------|
-| Max Streaming Units (default) | **192 SUs** |
-| Approx throughput per SU | **~1 MB/s** |
+| Max Streaming Units per job | **66 SU V2** |
+| Dedicated cluster size | **12–66 SU V2** |
 | Compatibility level (recommended) | **1.2** |
 
 ### IoT Hub Limits
 
 | Property | Value |
 |----------|-------|
-| Free tier max messages/day | **8,000** |
+| Free tier max messages/day | **8,000** (Free hubs can't be upgraded) |
 | Free tier max devices | **500** |
 | S1/B1 max messages/day | **400,000** |
 | S3/B3 max messages/day | **300,000,000** |
 | Max message size | **256 KB** |
+| Custom routing endpoints / routes | **10 / 100** |
+| IoT Central — no new apps / end of service | **Sep 23, 2026 / Sep 20, 2029** |
 
 ---
 
@@ -223,10 +253,12 @@ flowchart TD
     E -->|Cloud or on-prem batch ETL| ADF["🔀 Azure Data Factory"]
     E -->|Within Synapse workspace| SYNP["🏭 Synapse Pipelines"]
 
+    E -->|Unified SaaS analytics| FAB["🧵 Microsoft Fabric\n(Data Factory, mirroring)"]
+
     E -->|No| F{"IoT devices?"}
-    F -->|Custom enterprise IoT| HUB["📡 IoT Hub Standard"]
+    F -->|Commands, twins, IoT Edge| HUB["📡 IoT Hub Standard"]
     F -->|Telemetry only, no C2D| HUBB["📡 IoT Hub Basic"]
-    F -->|No-code, rapid SaaS| CENT["📡 IoT Central"]
+    F -->|No-code dashboards| CENT["📡 IoT Hub + DPS + Fabric\n(IoT Central is retiring)"]
 ```
 
 ---
@@ -235,14 +267,15 @@ flowchart TD
 
 | Service | One-Line Definition |
 |---------|-------------------|
-| **SQL Database** | Fully managed PaaS relational DB; serverless option, Hyperscale up to 100 TB |
-| **SQL Managed Instance** | PaaS SQL Server with ~99% compat, VNet-injected; takes ~6h to provision |
+| **SQL Database** | Fully managed PaaS relational DB; serverless compute tier (GP/Hyperscale), Hyperscale up to 128 TB |
+| **SQL Managed Instance** | PaaS SQL Server with ~99% compat, VNet-injected; ~30 min to provision |
 | **SQL Server on VM** | IaaS full SQL Server; 100% compat, OS access, you manage patching |
 | **Azure Data Factory** | Serverless ETL/ELT orchestration; Self-hosted IR for on-prem, SSIS IR for lift-and-shift |
 | **Stream Analytics** | Serverless real-time SQL on streams; best-in-class windowing, Power BI output |
 | **Synapse Analytics** | Unified DW + Spark + pipelines; Dedicated = MPP warehouse, Serverless = pay-per-scan |
-| **Databricks** | Spark-first analytics + ML platform; Delta Lake, Unity Catalog, MLflow, DLT |
+| **Databricks** | Spark-first analytics + ML platform; Delta Lake, Unity Catalog, MLflow, Lakeflow pipelines, serverless compute |
 | **IoT Hub** | PaaS device broker; Standard = bidirectional, Basic = D2C only |
+| **Microsoft Fabric** | SaaS analytics on one capacity; OneLake (Delta), mirroring, lakehouse, warehouse, real-time, Power BI |
 
 ---
 
@@ -252,7 +285,11 @@ flowchart TD
 |------------------|---------------|
 | SQL Agent jobs in a managed service | **SQL Managed Instance** |
 | DB size > 4 TB, fully managed | **SQL Database Hyperscale** |
-| Transparent failover, no app change | **Auto-Failover Groups** |
+| Transparent failover, no app change | **Failover groups** |
+| Survive an availability-zone failure | **Zone-redundant** SQL Database / MI |
+| Cheapest cross-region DB recovery, hours of RTO OK | **Geo-restore** |
+| Auto-scaling, auto-pausing DB compute | **Serverless compute tier** (General Purpose / Hyperscale) |
+| Lowest-downtime SQL Server → SQL MI migration | **Managed Instance link** |
 | Backup retention beyond 35 days | **Long-Term Retention (LTR)** |
 | SSIS packages, no rewrite | **ADF + Azure-SSIS IR** |
 | On-premises data source in ADF | **Self-hosted IR** |
@@ -261,7 +298,7 @@ flowchart TD
 | Rolling 10-min average, recalculated every 1 min | **Stream Analytics Hopping Window** |
 | Alert if 3 errors in any 5-min span | **Stream Analytics Sliding Window** |
 | Ad-hoc queries on Parquet in ADLS, no provisioning | **Synapse Serverless SQL Pool** |
-| Analytics on Cosmos DB without consuming RUs | **Synapse Link for Cosmos DB** |
+| Analytics on Cosmos DB without consuming RUs | **Fabric mirroring for Cosmos DB** (new designs); Synapse Link (existing only) |
 | Nightly DW queries, pause overnight to save | **Synapse Dedicated SQL Pool** |
 | ACID transactions on data lake | **Delta Lake (Databricks)** |
 | Column-level security across Databricks workspaces | **Unity Catalog (Databricks Premium)** |
@@ -270,10 +307,11 @@ flowchart TD
 | Send commands back to IoT devices | **IoT Hub Standard** |
 | React to device connect/disconnect | **IoT Hub + Event Grid** |
 | Zero-touch factory device provisioning | **Device Provisioning Service (DPS)** |
-| No-code IoT platform, business user manages | **Azure IoT Central** |
+| No-code IoT platform, business user manages | **IoT Central** is retiring — new designs: **IoT Hub + DPS + Fabric** |
 | Local ML inference on device | **Azure IoT Edge** |
 | Real-time Power BI dashboard from IoT stream | **Stream Analytics → Power BI output** |
-| Highest SLA with no special config | **Azure SQL Database / ADF (99.99%)** |
+| Highest SLA with no special config | **Azure SQL Database / SQL MI (99.99%)** |
+| One SaaS platform for lake, warehouse, real-time and BI | **Microsoft Fabric** |
 
 ---
 
@@ -283,20 +321,26 @@ Before sitting the exam, verify you can answer these without hesitation:
 
 - [ ] What are the three SQL deployment options and their key differentiators?
 - [ ] What features does SQL Managed Instance have that SQL Database does not?
-- [ ] What is the difference between Auto-Failover Groups and Active Geo-Replication?
-- [ ] What is the max PITR retention? What is LTR and when is it used?
+- [ ] What is the difference between a service tier and a compute tier? Where is serverless available?
+- [ ] How do you scale reads (read scale-out, Hyperscale named replicas) and scale out (elastic pools, sharding)?
+- [ ] What is the difference between failover groups and active geo-replication? Customer- vs Microsoft-managed policy?
+- [ ] When do you pick zone redundancy vs geo-replication?
+- [ ] What is the max PITR retention? What is LTR and when is it used? When is geo-restore enough?
+- [ ] Which tool gives the lowest-downtime migration to SQL MI (and which tool is retired)?
 - [ ] What Integration Runtime type connects to on-premises sources in ADF?
 - [ ] How is Azure-SSIS IR billed, and what is the cost-saving pattern?
 - [ ] What is the difference between a Tumbling and a Hopping window?
 - [ ] What is the difference between a Sliding and a Session window?
-- [ ] What does Synapse Serverless SQL Pool NOT support (hint: it is read-only)?
+- [ ] What does Synapse Serverless SQL Pool NOT support (hint: no tables/DML — only CETAS exports)?
 - [ ] What is the cost difference between Synapse Dedicated and Serverless?
 - [ ] What Databricks cluster type should be used for production batch jobs?
 - [ ] What Databricks tier is required for Unity Catalog?
 - [ ] What IoT Hub tier is required for Cloud-to-Device messages?
 - [ ] What is Device Provisioning Service used for?
 - [ ] How do you react to device lifecycle events in IoT Hub?
+- [ ] What replaces IoT Central and Synapse Link for Cosmos DB in new designs?
+- [ ] When is Microsoft Fabric the right answer vs Synapse vs Databricks?
 
 ---
 
-[← 07 — Feature Comparison](/az-305-data-analytics/07-feature-comparison/) | [Back to Home →](/az-305-data-analytics/) 
+[← 07 — Feature Comparison](/az-305-data-analytics/07-feature-comparison/) | [09 — Microsoft Fabric →](/az-305-data-analytics/09-microsoft-fabric/)

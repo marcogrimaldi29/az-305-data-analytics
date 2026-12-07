@@ -71,7 +71,7 @@ The steps inside a pipeline. ADF has three activity categories:
 | Category | Examples |
 |----------|---------|
 | **Data movement** | Copy Activity (the main workhorse) |
-| **Data transformation** | Data Flow, Databricks Notebook, HDInsight Hive, Stored Procedure, U-SQL |
+| **Data transformation** | Data Flow, Databricks Notebook, HDInsight Hive, Stored Procedure, Azure Function |
 | **Control flow** | ForEach, If Condition, Until, Wait, Execute Pipeline, Set Variable, Web Activity |
 
 ### Pipelines
@@ -84,17 +84,17 @@ The execution infrastructure for ADF activities. This is one of the **most exam-
 |---------|----------|----------|---------------------------------|
 | **Azure IR** | Azure (managed) | Cloud-to-cloud data movement and Data Flows; no setup required | ✅ Yes |
 | **Self-hosted IR** | Customer premises or VM | Access on-premises or private-network data sources | ✅ Yes (but not shareable — see below) |
-| **Azure-SSIS IR** | Azure (managed) | Lift-and-shift SSIS packages to run natively in ADF | ❌ **ADF only** |
+| **Azure-SSIS IR** | Azure (managed) | Lift-and-shift SSIS packages to run natively in ADF | ⚠️ Limited — ADF is the primary home (see note) |
 
 > ⚠️ **Exam Caveat — IR Type Selection:**
 > - On-premises source → **Self-hosted IR** (installed on a machine that can reach the source)
 > - Cloud-to-cloud → **Azure IR**
-> - Migrating SSIS packages without rewriting → **Azure-SSIS IR** (**ADF only**)
-> - Self-hosted IR can be **shared across multiple ADF instances** — this sharing capability is **ADF only and does not apply to Synapse Pipelines**
+> - Migrating SSIS packages without rewriting → **Azure-SSIS IR** in **ADF**
+> - Self-hosted IR can be **shared across multiple data factories** — this sharing capability is **ADF only and does not apply to Synapse Pipelines**
 
-> ⚠️ **Exam Caveat — ADF-Only IR Features:** Two IR capabilities are exclusive to ADF and unavailable in Synapse Pipelines:
-> - **Shared self-hosted IR:** ADF allows one self-hosted IR to be shared (linked) across multiple data factories. Synapse Pipelines does not support this — each workspace must deploy its own self-hosted IR independently.
-> - **Azure-SSIS IR:** Only ADF can host an Azure-SSIS IR for running SSIS packages natively. If the scenario involves lifting SSIS packages to the cloud, the answer is **ADF**, not Synapse Pipelines.
+> ⚠️ **Exam Caveat — IR Features That Point to ADF:**
+> - **Shared self-hosted IR:** ADF allows one self-hosted IR to be shared (linked) across multiple data factories. Synapse Pipelines does not support IR sharing — each workspace must deploy its own self-hosted IR.
+> - **Azure-SSIS IR:** ADF is the primary, fully featured home for running SSIS packages natively. Microsoft Learn is inconsistent on Synapse: the IR concepts page says Synapse pipelines support only Azure and self-hosted IRs, while the SSIS IR pages say Synapse supports it **with limitations**. For an SSIS lift-and-shift scenario, the safe exam answer is **ADF + Azure-SSIS IR**.
 
 ### Triggers
 Define when a pipeline runs:
@@ -112,7 +112,7 @@ Define when a pipeline runs:
 
 ## Mapping Data Flows
 
-**Mapping Data Flows** are visually designed, code-free transformations that run on **Azure Databricks Spark clusters** under the hood (fully managed by ADF, no cluster management needed). They support:
+**Mapping Data Flows** are visually designed, code-free transformations that run on **ADF-managed, scaled-out Apache Spark clusters** (fully managed by ADF, no cluster management needed — this is *not* Azure Databricks). They support:
 
 - Joins, aggregations, pivots, lookups, conditional splits
 - Schema drift handling (dynamic schema evolution)
@@ -157,16 +157,21 @@ Define when a pipeline runs:
 | **Best for** | Standalone ETL, cross-workspace orchestration | ETL within a Synapse analytics project |
 | **Licensing** | Separate resource | Included with Synapse workspace |
 | **Integration** | Via linked services to Synapse | Native — pipelines can trigger Spark/SQL pool jobs directly |
-| **Data sharing across instances** | ✅ Share data across data factories | ❌ Not supported |
-| **Cross-region data flows** | ✅ Supported | ❌ Not supported |
-| **Azure-SSIS IR** | ✅ Full support | ❌ Not supported |
-| **Shared self-hosted IR** | ✅ One IR can be linked across multiple factories | ❌ Not supported — each workspace needs its own |
+| **Cross-region IR for Data Flows** | ✅ Supported | ❌ Not supported |
+| **Integration runtime sharing** | ✅ One self-hosted IR can be linked across multiple factories | ❌ Not supported — each workspace needs its own |
+| **Azure-SSIS IR** | ✅ Full support | ⚠️ Limited (Learn pages disagree — treat ADF as the answer) |
+| **Power Query activity** | ✅ | ❌ |
+| **Global parameters** | ✅ | ❌ |
+| **Pipeline deployment with ARM templates** | ✅ | ❌ (Synapse workspace deployment) |
+| **Monitoring of Spark jobs for Data Flows** | ❌ | ✅ (Synapse Spark pools) |
 
-> ⚠️ **Exam Caveat — When ADF Is Required Over Synapse Pipelines:** Despite sharing the same underlying engine, there are four scenarios where the answer must be **ADF** rather than Synapse Pipelines:
-> - **SSIS packages:** Azure-SSIS IR only exists in ADF. If the scenario mentions lifting SSIS packages to Azure, Synapse Pipelines cannot do it.
-> - **Shared IR across workloads:** If multiple teams or factories need to share one self-hosted IR node, ADF supports linked/shared self-hosted IRs; Synapse does not.
-> - **Cross-region data flows:** ADF supports running Data Flows in a different Azure region from the source data; Synapse Pipelines does not.
-> - **Multi-workspace data sharing:** ADF pipelines can share datasets and linked services across factories; Synapse workspaces are isolated in this regard.
+> ⚠️ **Exam Caveat — When ADF Is the Answer Over Synapse Pipelines:** Despite sharing the same underlying engine, pick **ADF** when the scenario needs:
+> - **SSIS packages:** ADF + Azure-SSIS IR is the documented lift-and-shift path.
+> - **A shared self-hosted IR:** If multiple factories need to share one self-hosted IR node, ADF supports linked/shared IRs; Synapse does not.
+> - **Cross-region Data Flow execution:** ADF can run Data Flows on an Azure IR in a different region; Synapse Pipelines cannot.
+> - **Power Query activity, global parameters, or ARM-template deployment of pipelines:** ADF only.
+>
+> Source: [Data integration in Azure Synapse Analytics versus Azure Data Factory](https://learn.microsoft.com/azure/synapse-analytics/data-integration/concepts-data-factory-differences).
 
 ---
 
@@ -190,7 +195,7 @@ Define when a pipeline runs:
 | Scenario | Answer |
 |----------|--------|
 | Move data from on-premises Oracle to ADLS Gen2 | ADF pipeline with **Self-hosted IR** |
-| Lift-and-shift existing SSIS packages to cloud | **ADF** with **Azure-SSIS IR** (Synapse cannot do this) |
+| Lift-and-shift existing SSIS packages to cloud | **ADF** with **Azure-SSIS IR** (the documented, fully featured path) |
 | Share one self-hosted IR node across multiple pipelines in different factories | **ADF** shared self-hosted IR (not available in Synapse Pipelines) |
 | Schedule-based batch ETL, cloud sources only | ADF pipeline with **Azure IR** + Schedule trigger |
 | Trigger pipeline when a file lands in Blob storage | ADF **Storage Event trigger** |
@@ -199,6 +204,12 @@ Define when a pipeline runs:
 | ETL within a Synapse Analytics workspace | **Synapse Pipelines** (same as ADF, when no ADF-only features needed) |
 | Incremental data load with time-window ordering | ADF **Tumbling Window trigger** |
 | ADF pipeline credentials using managed identity | **Managed Identity** on ADF linked service |
+
+---
+
+## ADF and Microsoft Fabric
+
+Microsoft now positions **Data Factory in Microsoft Fabric** as the next generation of Azure Data Factory: the same pipeline concepts plus **Dataflow Gen2** (Power Query), **mirroring**, and **copy jobs**, all billed from a Fabric capacity. ADF remains fully supported, and Microsoft documents an upgrade path from ADF to Fabric Data Factory. The study guide doesn't name Fabric, but a "recommend a solution for data integration" question can include it as an option. See [09 — Microsoft Fabric](/az-305-data-analytics/09-microsoft-fabric/).
 
 ---
 
