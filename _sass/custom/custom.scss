@@ -145,3 +145,11 @@ th {
 pre.highlight {
   border-radius: 0.4rem;
 }
+
+// Regions that scroll sideways are made focusable by the script in
+// head_custom.html, so they need a visible focus indicator too.
+// #a78bfa is 5.5:1 on the #27262b page.
+[data-a11y-scroll]:focus-visible {
+  outline:        2px solid #a78bfa;
+  outline-offset: 2px;
+}
