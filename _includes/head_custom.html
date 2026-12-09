@@ -37,12 +37,9 @@
   }
 
   /* ── Tables ─────────────────────────────────────────── */
-  /* Make all tables scroll horizontally on small screens  */
+  /* Just the Docs' .table-wrapper scrolls wide tables on small screens,
+     so the table itself keeps display: table and its table semantics. */
   .main-content table {
-    display:   block;
-    width:     100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
     border-collapse: collapse;
     font-size: 0.875rem;
   }
@@ -252,6 +249,96 @@
     document.addEventListener("DOMContentLoaded", applyLinkTargets);
   } else {
     applyLinkTargets();
+  }
+})();
+</script>
+
+<!-- ── Scrollable regions ─────────────────────────────────
+  Anything that scrolls sideways (tables, code blocks, diagrams)
+  becomes a focusable, labelled region, so keyboard users can
+  scroll it with the arrow keys (WCAG 2.1.1). The attributes are
+  removed again when the element stops overflowing. Ported from
+  DP-700 Study Notes.
+───────────────────────────────────────────────────────── -->
+<script>
+(function () {
+  var SCROLLERS = ".main-content .table-wrapper, .main-content pre, .main-content div.highlight";
+
+  function cleanText(el) {
+    var copy = el.cloneNode(true);
+    copy.querySelectorAll(".anchor-heading").forEach(function (a) { a.remove(); });
+    return copy.textContent.replace(/\s+/g, " ").trim()
+      // Leading emoji are read out by name, so leave them out of labels.
+      .replace(/^[←-⯿\u{1F000}-\u{1FAFF}️‍\s]+/u, "");
+  }
+
+  // Nearest h2–h4 before the element, in document order.
+  function headingBefore(el) {
+    var heads = document.querySelectorAll(".main-content h2, .main-content h3, .main-content h4");
+    var found = null;
+    heads.forEach(function (h) {
+      if (h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) { found = h; }
+    });
+    return found ? cleanText(found) : document.title.split(" | ")[0];
+  }
+
+  function regionLabel(el) {
+    if (el.querySelector("code.language-mermaid")) { return "Diagram: " + headingBefore(el); }
+    var table = el.querySelector("table:not(.rouge-table)");
+    return (table ? "Table: " : "Code: ") + headingBefore(el);
+  }
+
+  function labelScrollRegions() {
+    var used = {};
+    document.querySelectorAll(SCROLLERS).forEach(function (el) {
+      var overflow = getComputedStyle(el).overflowX;
+      var scrolls = (overflow === "auto" || overflow === "scroll") &&
+                    el.scrollWidth > el.clientWidth + 1;
+      if (scrolls) {
+        // Number repeats, e.g. two tables under one heading, so each
+        // region's name is unique.
+        var label = regionLabel(el);
+        used[label] = (used[label] || 0) + 1;
+        if (used[label] > 1) { label += " (" + used[label] + ")"; }
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("role", "region");
+        el.setAttribute("aria-label", label);
+        el.setAttribute("data-a11y-scroll", "");
+      } else if (el.hasAttribute("data-a11y-scroll")) {
+        el.removeAttribute("tabindex");
+        el.removeAttribute("role");
+        el.removeAttribute("aria-label");
+        el.removeAttribute("data-a11y-scroll");
+      }
+    });
+  }
+
+  function debounce(fn, ms) {
+    var t;
+    return function () { clearTimeout(t); t = setTimeout(fn, ms); };
+  }
+
+  function init() {
+    labelScrollRegions();
+    var relabel = debounce(labelScrollRegions, 200);
+    window.addEventListener("resize", relabel);
+    window.addEventListener("load", relabel);
+    // Mermaid draws its diagrams after the page loads, replacing each
+    // block's text with an SVG, which can change what overflows.
+    var main = document.querySelector(".main-content");
+    if (main) {
+      new MutationObserver(function (records) {
+        if (records.some(function (r) { return r.target.closest && r.target.closest("code.language-mermaid"); })) {
+          relabel();
+        }
+      }).observe(main, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
   }
 })();
 </script>
