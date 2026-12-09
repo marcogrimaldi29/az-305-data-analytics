@@ -194,7 +194,3 @@ Use this table when a scenario involves a **relational database** requirement:
 | Databricks | Per DBU-hour | Job clusters or serverless over all-purpose; instance pools |
 | Microsoft Fabric | Per capacity CU (F SKU) + OneLake storage | Pause capacity; right-size SKU; reserved capacity; mirroring compute is free |
 | IoT Hub | Per message + unit-hour | Use Basic tier if C2D not needed |
-
----
-
-[← 06 — Azure IoT Hub](/az-305-data-analytics/06-azure-iot/) | [08 — Exam Caveats & Cheatsheet →](/az-305-data-analytics/08-exam-caveats-cheatsheet/)

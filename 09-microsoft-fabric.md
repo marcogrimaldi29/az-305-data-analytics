@@ -180,7 +180,3 @@ When virtualization or mirroring doesn't fit, use **pipelines** (orchestration),
 | Mirror a SQL MI that has no public endpoint | **VNet data gateway** (or on-premises gateway) + private endpoint |
 | Real-time telemetry analytics with KQL and alerting in Fabric | **Eventstream → Eventhouse → Activator** |
 | Lift-and-shift SSIS packages (production, on-premises sources) | **ADF + Azure-SSIS IR** — Fabric's *Invoke SSIS Package* activity is still in preview |
-
----
-
-[← 08 — Exam Caveats & Cheatsheet](/az-305-data-analytics/08-exam-caveats-cheatsheet/) | [Back to Home →](/az-305-data-analytics/)

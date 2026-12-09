@@ -238,7 +238,3 @@ ASA scales by partitioning both the input and the query:
 | ASA must reach an Event Hub locked down to private endpoints | **VNet integration** for the job, or a **dedicated cluster** with managed private endpoints |
 | Enrich stream with lookup data stored in a SQL table that changes hourly | **Azure SQL Database reference input** with refresh interval |
 | Stream telemetry to both SQL and Power BI simultaneously | ASA supports **multiple outputs** per job |
-
----
-
-[← 02 — Azure Data Factory](/az-305-data-analytics/02-azure-data-factory/) | [04 — Azure Synapse Analytics →](/az-305-data-analytics/04-azure-synapse-analytics/)
