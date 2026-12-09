@@ -244,7 +244,3 @@ IoT Edge runs Azure services and custom logic **directly on IoT devices** as con
 | Route temperature alerts to Service Bus, archive all to Blob | **IoT Hub Message Routing** (multiple endpoints) |
 | React to device connect/disconnect events | **IoT Hub + Event Grid** (lifecycle events) |
 | OT/industrial network device security monitoring | **Microsoft Defender for IoT** |
-
----
-
-[← 05 — Azure Databricks](/az-305-data-analytics/05-azure-databricks/) | [07 — Feature Comparison →](/az-305-data-analytics/07-feature-comparison/)

@@ -210,7 +210,3 @@ Define when a pipeline runs:
 ## ADF and Microsoft Fabric
 
 Microsoft now positions **Data Factory in Microsoft Fabric** as the next generation of Azure Data Factory: the same pipeline concepts plus **Dataflow Gen2** (Power Query), **mirroring**, and **copy jobs**, all billed from a Fabric capacity. ADF remains fully supported, and Microsoft documents an upgrade path from ADF to Fabric Data Factory. The study guide doesn't name Fabric, but a "recommend a solution for data integration" question can include it as an option. See [09 — Microsoft Fabric](/az-305-data-analytics/09-microsoft-fabric/).
-
----
-
-[← 01 — Azure SQL](/az-305-data-analytics/01-azure-sql/) | [03 — Azure Stream Analytics →](/az-305-data-analytics/03-azure-stream-analytics/)

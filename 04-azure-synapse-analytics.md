@@ -225,7 +225,3 @@ Synapse Link creates a **near-real-time analytical replica** of operational data
 | Ingest data from on-premises SQL Server into Synapse, IR shared across teams | **ADF** with shared self-hosted IR — Synapse Pipelines cannot share a self-hosted IR |
 | Export serverless query results back to the lake as Parquet | **Serverless SQL Pool CETAS** |
 | New greenfield lakehouse + warehouse + BI on one SaaS platform | **Microsoft Fabric** (see 09) |
-
----
-
-[← 03 — Azure Stream Analytics](/az-305-data-analytics/03-azure-stream-analytics/) | [05 — Azure Databricks →](/az-305-data-analytics/05-azure-databricks/)

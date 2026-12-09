@@ -287,8 +287,3 @@ Stores full backups in Azure Blob Storage for up to **10 years**. Configured sep
 | Needs SSRS, SSAS, full BI stack | **SQL Server on VM** |
 | Fastest provisioning of a managed SQL service | **SQL Database** (minutes; MI typically ~30 min) |
 | Near-zero-downtime migration to MI | **Managed Instance link** |
-
----
-
-[← Back to Home](/az-305-data-analytics/) | [02 — Azure Data Factory →](/az-305-data-analytics/02-azure-data-factory/)
-

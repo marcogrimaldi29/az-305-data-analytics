@@ -340,7 +340,3 @@ Before sitting the exam, verify you can answer these without hesitation:
 - [ ] How do you react to device lifecycle events in IoT Hub?
 - [ ] What replaces IoT Central and Synapse Link for Cosmos DB in new designs?
 - [ ] When is Microsoft Fabric the right answer vs Synapse vs Databricks?
-
----
-
-[← 07 — Feature Comparison](/az-305-data-analytics/07-feature-comparison/) | [09 — Microsoft Fabric →](/az-305-data-analytics/09-microsoft-fabric/)

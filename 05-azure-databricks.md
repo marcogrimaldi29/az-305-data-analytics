@@ -210,7 +210,3 @@ Databricks natively supports **Apache Spark Structured Streaming** for continuou
 | Manage ML experiments and model versions | **MLflow** integrated in Databricks |
 | Declarative pipeline with data quality expectations | **Lakeflow pipelines** (formerly Delta Live Tables) |
 | Run notebooks and jobs without managing clusters | **Serverless compute** (Premium + Unity Catalog) |
-
----
-
-[← 04 — Azure Synapse Analytics](/az-305-data-analytics/04-azure-synapse-analytics/) | [06 — Azure IoT →](/az-305-data-analytics/06-azure-iot/)
