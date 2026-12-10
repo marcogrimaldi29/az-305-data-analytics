@@ -42,10 +42,10 @@ If you can't use GitHub, send me a private message on [LinkedIn](https://www.lin
 - **A vulnerability in Jekyll, Just the Docs, Mermaid, Lunr or another dependency itself.** Report it to that project. If this repo uses an affected version, let me know as well.
 - **HTTP response headers set by GitHub Pages.** The repo can't change them.
 - **Automated scanner output** with no demonstrated impact on this site.
-- **An insecure recommendation in the notes**, such as a design that relies on SQL authentication or storage account keys where Microsoft Entra authentication or a managed identity would do, or that leaves a SQL server or Synapse workspace open to the internet when the scenario calls for private access. That's a content issue, so it's welcome as a public issue — see the [contributing guide](CONTRIBUTING.md).
+- **An insecure recommendation in the notes**, such as a design that relies on SQL authentication or storage account keys where Microsoft Entra authentication or a managed identity would do, or that leaves a SQL server or Synapse workspace open to the internet when the scenario calls for private access. That's a content issue, so it's welcome as a public issue — see the [contributing guide](https://github.com/marcogrimaldi29/az-305-data-analytics/blob/main/.github/CONTRIBUTING.md).
 
 ## ⏱️ What to Expect
 
 I maintain this repo on my own, so responses are best effort. I'll confirm I've received your report, keep you posted in the private report while I look into it, and let you know when it's fixed. If you'd like to be credited, say so and I'll credit you in the security advisory or the fix.
 
-Dependabot alerts and security updates are turned on for this repo, so known vulnerabilities in its dependencies are usually flagged and patched without a report.
+Dependabot alerts and Dependabot security updates are turned on for all my repositories, and both are on for this one, so known vulnerabilities in its dependencies are usually flagged and patched without a report.

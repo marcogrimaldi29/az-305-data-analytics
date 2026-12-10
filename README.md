@@ -87,6 +87,8 @@ This deep dive is hosted on **GitHub Pages** and published as a searchable websi
 
 The site includes full-text search, Mermaid diagram rendering, and mobile-friendly navigation.
 
+It aims for WCAG 2.2 AA: the [accessibility statement](.github/ACCESSIBILITY.md) says what's in place, how it was checked and how to report a barrier.
+
 These notes are designed to be a structured, exam-focused summary of the most important concepts and services baseds on the official [Microsoft AZ-305 Study Guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305) and its criteria.
 
 Additional study notes maintained by me are also available for those pursuing Microsoft and Azure certifications at the following Landing Page:
