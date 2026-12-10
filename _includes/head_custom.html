@@ -70,18 +70,21 @@
     background: var(--repo-hover-bg, rgba(26, 115, 232, 0.08));
   }
 
-  /* ── Mermaid diagrams ────────────────────────────────── */
-  .main-content .mermaid {
-    margin:        1.5rem auto;
-    padding:       1rem;
-    background:    rgba(30, 30, 30, 0.5);
-    border:        1px solid rgba(255,255,255,0.08);
-    border-radius: 8px;
-    overflow-x:    auto;
-    text-align:    center;
-  }  /* Ensure diagram text (e.g. pie labels/title) is white for dark background */
-  .main-content .mermaid svg text {
-    fill: #fff !important;
+  /* ── Mermaid diagrams and bare code blocks ───────────── */
+  /* Mermaid blocks (and fences with an unknown language) come out as
+     a bare <pre><code class="language-…">, without the theme's
+     scrolling .highlight wrapper. Scroll inside the block instead of
+     widening the page: diagrams keep their labels at 12px or more
+     (see the helper script below) and scroll sideways from there.
+     The inline-code padding is dropped, so it doesn't indent the
+     first line or make each diagram wider than its box. Ported from
+     DP-700 Study Notes. */
+  .main-content pre {
+    overflow-x: auto;
+  }
+
+  .main-content pre > code[class*="language-"] {
+    padding: 0;
   }
 
   /* ── Code blocks ─────────────────────────────────────── */
@@ -163,7 +166,7 @@
     .main-header, #back-to-top, .page-nav { display: none !important; }
     .main-content-wrap { max-width: 100% !important; }
     .main-content { font-size: 10pt; }
-    .mermaid svg  { max-width: 100%; }
+    .main-content code.language-mermaid svg { min-width: 0 !important; max-width: 100%; }
     table         { font-size: 8pt; }
   }
 
@@ -253,16 +256,26 @@
 })();
 </script>
 
-<!-- ── Scrollable regions ─────────────────────────────────
-  Anything that scrolls sideways (tables, code blocks, diagrams)
-  becomes a focusable, labelled region, so keyboard users can
-  scroll it with the arrow keys (WCAG 2.1.1). The attributes are
-  removed again when the element stops overflowing. Ported from
-  DP-700 Study Notes.
+<!-- ── Accessibility helpers ──────────────────────────────
+  Ported from DP-700 Study Notes, after the December 2026 WCAG 2.2
+  AA audit:
+    1. Each Mermaid diagram is named after the nearest heading above
+       it, e.g. "Diagram: Decision Tree — Choosing the Right Service" (1.1.1).
+    2. Diagrams stop shrinking once their labels reach 12px, and
+       scroll sideways inside their box instead (1.4.4).
+    3. Anything that scrolls sideways (tables, code blocks, diagrams)
+       becomes a focusable, labelled region, so keyboard users can
+       scroll it with the arrow keys (2.1.1). The attributes are
+       removed again when the element stops overflowing.
+    4. Task-list checkboxes are named after their item (4.1.2).
+    5. Search announces how many results it found.
+    6. The sidebar marks the page you're on with aria-current.
 ───────────────────────────────────────────────────────── -->
 <script>
 (function () {
   var SCROLLERS = ".main-content .table-wrapper, .main-content pre, .main-content div.highlight";
+  // Diagram labels are drawn at 16px; 0.75 keeps them at 12px or more.
+  var MIN_DIAGRAM_SCALE = 0.75;
 
   function cleanText(el) {
     var copy = el.cloneNode(true);
@@ -280,6 +293,59 @@
       if (h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) { found = h; }
     });
     return found ? cleanText(found) : document.title.split(" | ")[0];
+  }
+
+  function fixDiagrams() {
+    var used = {};
+    document.querySelectorAll(".main-content code.language-mermaid").forEach(function (code) {
+      var name = "Diagram: " + headingBefore(code);
+      used[name] = (used[name] || 0) + 1;
+      if (used[name] > 1) { name += " (" + used[name] + ")"; }
+      var svg = code.querySelector("svg");
+      if (!svg) { return; }
+      svg.setAttribute("aria-label", name);
+      var box = svg.viewBox && svg.viewBox.baseVal;
+      if (box && box.width) {
+        svg.style.minWidth = Math.round(box.width * MIN_DIAGRAM_SCALE) + "px";
+      }
+    });
+  }
+
+  function fixChecklists() {
+    document.querySelectorAll("input.task-list-item-checkbox").forEach(function (box) {
+      var item = box.closest("li");
+      var text = "";
+      item.childNodes.forEach(function (n) {
+        if (n.nodeType === 3 || (n.nodeType === 1 && !/^(UL|OL)$/.test(n.tagName))) {
+          text += n.textContent;
+        }
+      });
+      box.setAttribute("aria-label", text.replace(/\s+/g, " ").trim());
+    });
+  }
+
+  function markCurrentPage() {
+    var current = document.querySelector(".side-bar .nav-list-link.active");
+    if (current) { current.setAttribute("aria-current", "page"); }
+  }
+
+  function announceSearchResults() {
+    var results = document.getElementById("search-results");
+    var input = document.getElementById("search-input");
+    if (!results || !input) { return; }
+    var status = document.createElement("div");
+    status.className = "sr-only";
+    status.setAttribute("role", "status");
+    results.parentNode.insertBefore(status, results);
+    var timer;
+    new MutationObserver(function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        if (!input.value.trim()) { status.textContent = ""; return; }
+        var n = results.querySelectorAll(".search-result").length;
+        status.textContent = n === 0 ? "No results" : n === 1 ? "1 result" : n + " results";
+      }, 400);
+    }).observe(results, { childList: true, subtree: true });
   }
 
   function regionLabel(el) {
@@ -319,7 +385,11 @@
   }
 
   function init() {
+    fixChecklists();
+    markCurrentPage();
+    fixDiagrams();
     labelScrollRegions();
+    announceSearchResults();
     var relabel = debounce(labelScrollRegions, 200);
     window.addEventListener("resize", relabel);
     window.addEventListener("load", relabel);
@@ -327,9 +397,10 @@
     // block's text with an SVG, which can change what overflows.
     var main = document.querySelector(".main-content");
     if (main) {
+      var redraw = debounce(function () { fixDiagrams(); labelScrollRegions(); }, 200);
       new MutationObserver(function (records) {
         if (records.some(function (r) { return r.target.closest && r.target.closest("code.language-mermaid"); })) {
-          relabel();
+          redraw();
         }
       }).observe(main, { childList: true, subtree: true });
     }

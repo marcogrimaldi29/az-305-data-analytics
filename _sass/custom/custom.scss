@@ -256,3 +256,51 @@ pre.highlight {
   outline:        2px solid #a78bfa;
   outline-offset: 2px;
 }
+
+
+// ══════════════════════════════════════════════════════════════════════
+// ACCESSIBILITY FIXES (WCAG 2.2 AA audit, December 2026)
+// Plain colours only: theme variables aren't available in this file.
+// Ratios are measured against the #27262b page unless stated.
+// ══════════════════════════════════════════════════════════════════════
+
+// 1.4.1: links in running text keep an underline in their own colour, so
+// they don't rely on colour alone. The theme's #44434d underline is 1.5:1
+// on the page, and #a78bfa is only 2.1:1 against the #e6e1e8 body text;
+// the underline in the link colour is 5.5:1.
+a:not([class]),
+a:not([class]):hover {
+  text-decoration-color: currentColor;
+}
+
+// 1.4.3: Section 4 turns every link in the content violet, including the
+// white text of the Start Studying button (#a78bfa on its #2b55c4–#2448a7
+// gradient is 2.4–3.0:1). White is 6.6–8.2:1.
+body .main-content a.btn-primary,
+body .main-content a.btn-primary:hover {
+  color: #ffffff;
+}
+
+// 2.4.7 / 1.4.11: the theme marks focused buttons only with a 25% blue glow
+// (about 1.0:1). A solid outline in the link colour is 5.5:1 on the page.
+.btn:focus-visible {
+  outline:        2px solid #a78bfa;
+  outline-offset: 2px;
+}
+
+// 1.4.3: the search placeholder (#757575, 2.9–3.3:1) and the parent-page
+// line in search results, which the theme fades to 50% opacity (2.4:1 on
+// the #302d36 results). #a3a0a8 is 5.2:1 on the results and the active
+// search box, and 5.8:1 on the page.
+.search-input::placeholder {
+  color:   #a3a0a8;
+  opacity: 1;
+}
+
+.search-result-doc.search-result-doc-parent {
+  opacity: 1;
+}
+
+.search-result-doc-parent .search-result-doc-title {
+  color: #a3a0a8;
+}
