@@ -16,15 +16,14 @@ mermaid: true
 [![marcogrimaldi29.com](https://img.shields.io/badge/Blog-marcogrimaldi29.com-blue?logo=rss)](https://marcogrimaldi29.com)
 [![AZ-305 Main Notes](https://img.shields.io/badge/AZ--305-Main%20Notes-blue?logo=microsoftazure)](https://marcogrimaldi29.com/az-305-study-notes/)
 
-[Start Studying →](/az-305-data-analytics/01-azure-sql/){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
-[View on GitHub](https://github.com/marcogrimaldi29/az-305-data-analytics){: .btn .fs-5 .mb-4 .mb-md-0 }
+[Start Studying →](/az-305-data-analytics/01-azure-sql/){: .btn .home-btn .home-btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
+[View on GitHub](https://github.com/marcogrimaldi29/az-305-data-analytics){: .btn .home-btn .fs-5 .mb-4 .mb-md-0 }
 
 > - 🎯 **Purpose:** Deep-dive study notes covering six Azure Data & Analytics services (plus Microsoft Fabric) tested in the **AZ-305: Designing Microsoft Azure Infrastructure Solutions** exam.
-> - 📅 **Version:** 2026 — aligned to the AZ-305 **skills measured as of April 17, 2026**
+> - 📅 **Version:** 2026 — aligned with the [AZ-305 study guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305), *skills measured as of April 17, 2026*
 > - ✍ **Author:** [Marco Grimaldi](https://www.linkedin.com/in/marco-grimaldi29/)
 > - 🌐 **Published:** [🥽 AZ-305: Data & Analytics Services — Deep Dive](https://marcogrimaldi29.com/az-305-data-analytics/)
-> - 🔗 **Companion repos:** [📘 AZ-305 Study Notes](https://marcogrimaldi29.com/az-305-study-notes/) · [🥽 AZ-305: Azure Compute Services — Deep Dive](https://marcogrimaldi29.com/az-305-compute/) · [🥽 AZ-305: Azure Messaging Services — Deep Dive](https://marcogrimaldi29.com/az-305-messaging/) · [🥽 AZ-305: Migration, HA & BCDR — Deep Dive](https://marcogrimaldi29.com/az-305-bcdr/)
-· [📘 AZ-104 Study Notes](https://marcogrimaldi29.com/az-104-study-notes/) 
+> - 🔗 **Companion repos:** [📘 AZ-305 Study Notes](https://marcogrimaldi29.com/az-305-study-notes/) · [🥽 AZ-305: Azure Compute Services — Deep Dive](https://marcogrimaldi29.com/az-305-compute/) · [🥽 AZ-305: Azure Messaging Services — Deep Dive](https://marcogrimaldi29.com/az-305-messaging/) · [🥽 AZ-305: Migration, HA & BCDR — Deep Dive](https://marcogrimaldi29.com/az-305-bcdr/) · [📘 AZ-104 Study Notes](https://marcogrimaldi29.com/az-104-study-notes/)
 
 ---
 
@@ -32,17 +31,17 @@ mermaid: true
 
 This companion repository to the [AZ-305 Study Notes](https://marcogrimaldi29.com/az-305-study-notes/) zooms into **Azure Data & Analytics** — a cluster of services spanning relational databases, data integration, real-time stream processing, big-data warehousing, unified analytics, IoT ingestion, and the Microsoft Fabric SaaS analytics platform.
 
-| File | Coverage |
-|------|----------|
-| [🛢️ 01 — Azure SQL](01-azure-sql.md) | SQL Database, Managed Instance, SQL Server on VM — tiers, HA, Geo-replication, SKUs |
-| [🔀 02 — Azure Data Factory](02-azure-data-factory.md) | Pipelines, datasets, linked services, IR types, triggers, monitoring |
-| [🔊 03 — Azure Stream Analytics](03-azure-stream-analytics.md) | Streaming jobs, windowing, inputs/outputs, scaling, compatibility |
-| [🏭 04 — Azure Synapse Analytics](04-azure-synapse-analytics.md) | Dedicated/serverless SQL pools, Spark pools, pipelines, Link, Studio |
-| [🧱 05 — Azure Databricks](05-azure-databricks.md) | Workspaces, clusters, Delta Lake, Unity Catalog, SKUs, security |
-| [📡 06 — Azure IoT](06-azure-iot.md) | IoT Hub, IoT Central, DPS, Device Twins, routing, tiers |
-| [📊 07 — Feature Comparison](07-feature-comparison.md) | Side-by-side tables: ETL vs streaming, SQL options, analytics layers |
-| [🎯 08 — Exam Caveats & Cheatsheet](08-exam-caveats-cheatsheet.md) | Decision trees, exam traps, quick-fire numbers, final checklist |
-| [🧵 09 — Microsoft Fabric](09-microsoft-fabric.md) | OneLake, capacities, mirroring, Fabric vs Synapse vs Databricks |
+| File | Coverage | Open |
+|------|----------|------|
+| [🛢️ 01 — Azure SQL](01-azure-sql.md) | SQL Database, Managed Instance, SQL Server on VM — tiers, HA, Geo-replication, SKUs | [Read →](01-azure-sql.md){: .btn .home-btn aria-label="Read 01 — Azure SQL" } |
+| [🔀 02 — Azure Data Factory](02-azure-data-factory.md) | Pipelines, datasets, linked services, IR types, triggers, monitoring | [Read →](02-azure-data-factory.md){: .btn .home-btn aria-label="Read 02 — Azure Data Factory" } |
+| [🔊 03 — Azure Stream Analytics](03-azure-stream-analytics.md) | Streaming jobs, windowing, inputs/outputs, scaling, compatibility | [Read →](03-azure-stream-analytics.md){: .btn .home-btn aria-label="Read 03 — Azure Stream Analytics" } |
+| [🏭 04 — Azure Synapse Analytics](04-azure-synapse-analytics.md) | Dedicated/serverless SQL pools, Spark pools, pipelines, Link, Studio | [Read →](04-azure-synapse-analytics.md){: .btn .home-btn aria-label="Read 04 — Azure Synapse Analytics" } |
+| [🧱 05 — Azure Databricks](05-azure-databricks.md) | Workspaces, clusters, Delta Lake, Unity Catalog, SKUs, security | [Read →](05-azure-databricks.md){: .btn .home-btn aria-label="Read 05 — Azure Databricks" } |
+| [📡 06 — Azure IoT](06-azure-iot.md) | IoT Hub, IoT Central, DPS, Device Twins, routing, tiers | [Read →](06-azure-iot.md){: .btn .home-btn aria-label="Read 06 — Azure IoT" } |
+| [📊 07 — Feature Comparison](07-feature-comparison.md) | Side-by-side tables: ETL vs streaming, SQL options, analytics layers | [Read →](07-feature-comparison.md){: .btn .home-btn aria-label="Read 07 — Feature Comparison" } |
+| [🎯 08 — Exam Caveats & Cheatsheet](08-exam-caveats-cheatsheet.md) | Decision trees, exam traps, quick-fire numbers, final checklist | [Read →](08-exam-caveats-cheatsheet.md){: .btn .home-btn aria-label="Read 08 — Exam Caveats & Cheatsheet" } |
+| [🧵 09 — Microsoft Fabric](09-microsoft-fabric.md) | OneLake, capacities, mirroring, Fabric vs Synapse vs Databricks | [Read →](09-microsoft-fabric.md){: .btn .home-btn aria-label="Read 09 — Microsoft Fabric" } |
 
 ---
 
@@ -102,7 +101,7 @@ This site uses **[Umami](https://umami.is/)** for privacy-friendly analytics.
 
 The **[Just the Docs](https://github.com/just-the-docs/just-the-docs)** theme is used for a clean, documentation-style layout. Licensed under [MIT](https://opensource.org/license/MIT).
 
-Created with the help of AI. Model used: **[Claude Sonnet 4.6](https://www.anthropic.com/news/claude-sonnet-4-6)**. The content has been reviewed and edited by the author for accuracy and clarity, but may contain errors. Always verify against the latest [Microsoft documentation](https://learn.microsoft.com/en-us/azure/).
+Created with the help of AI. Models used: several versions of **[Claude Sonnet](https://www.anthropic.com/claude/sonnet)** and **[Claude Opus](https://www.anthropic.com/claude/opus)**. The content has been reviewed and edited by the author for accuracy and clarity, but may contain errors. Always verify against the latest [Microsoft documentation](https://learn.microsoft.com/en-us/azure/).
 
 ---
 

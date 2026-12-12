@@ -1,4 +1,4 @@
-# 🗄️ AZ-305: Data & Analytics Services — Deep Dive
+# 🥽 AZ-305: Data & Analytics Services — Deep Dive
 
 ### Study Notes Repository — 2026 Edition
 
@@ -7,11 +7,10 @@
 [![AZ-305 Main Notes](https://img.shields.io/badge/AZ--305-Main%20Notes-blue?logo=microsoftazure)](https://marcogrimaldi29.com/az-305-study-notes/)
 
 > - 🎯 **Purpose:** Deep-dive study notes covering six Azure Data & Analytics services (plus Microsoft Fabric) tested in the **AZ-305: Designing Microsoft Azure Infrastructure Solutions** exam.
-> - 📅 **Version:** 2026 — aligned to the AZ-305 **skills measured as of April 17, 2026**
+> - 📅 **Version:** 2026 — aligned with the [AZ-305 study guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305), *skills measured as of April 17, 2026*
 > - ✍ **Author:** [Marco Grimaldi](https://www.linkedin.com/in/marco-grimaldi29/)
 > - 🌐 **Published:** [🥽 AZ-305: Data & Analytics Services — Deep Dive](https://marcogrimaldi29.com/az-305-data-analytics/)
-> - 🔗 **Companion repos:** [📘 AZ-305 Study Notes](https://marcogrimaldi29.com/az-305-study-notes/) · [🥽 AZ-305: Azure Compute Services — Deep Dive](https://marcogrimaldi29.com/az-305-compute/) · [🥽 AZ-305: Azure Messaging Services — Deep Dive](https://marcogrimaldi29.com/az-305-messaging/) · [🥽 AZ-305: Migration, HA & BCDR — Deep Dive](https://marcogrimaldi29.com/az-305-bcdr/)
-· [📘 AZ-104 Study Notes](https://marcogrimaldi29.com/az-104-study-notes/) 
+> - 🔗 **Companion repos:** [📘 AZ-305 Study Notes](https://marcogrimaldi29.com/az-305-study-notes/) · [🥽 AZ-305: Azure Compute Services — Deep Dive](https://marcogrimaldi29.com/az-305-compute/) · [🥽 AZ-305: Azure Messaging Services — Deep Dive](https://marcogrimaldi29.com/az-305-messaging/) · [🥽 AZ-305: Migration, HA & BCDR — Deep Dive](https://marcogrimaldi29.com/az-305-bcdr/) · [📘 AZ-104 Study Notes](https://marcogrimaldi29.com/az-104-study-notes/)
 
 ---
 
@@ -19,7 +18,7 @@
 
 | Service | Category | Key Use Case |
 |---------|----------|--------------|
-| 🛢️ **Azure SQL** | Relational Database | Fully managed relational DB — Database, Managed Instance, VM |
+| 🛢️ **Azure SQL** | Relational Database | Managed relational databases — SQL Database, SQL Managed Instance — or SQL Server on a VM you manage |
 | 🔀 **Azure Data Factory** | Data Integration / ETL | Code-free & code-first pipelines to move and transform data at scale |
 | 🔊 **Azure Stream Analytics** | Real-time Stream Processing | SQL-based real-time queries on event streams |
 | 🏭 **Azure Synapse Analytics** | Unified Analytics Platform | Data warehousing + big-data analytics in one workspace |
@@ -33,6 +32,7 @@
 
 ```
 az-305-data-analytics/
+├── .github/                         ← Community files, accessibility statement, issue template, deploy workflow
 ├── README.md                        ← 📍 You are here
 ├── index.md                         ← Site home page
 ├── 01-azure-sql.md                  ← Azure SQL deep dive
@@ -61,21 +61,25 @@ az-305-data-analytics/
 | 🧱 Azure Databricks Docs | [Databricks on Azure](https://learn.microsoft.com/en-us/azure/databricks/introduction/) |
 | 📡 Azure IoT Hub Docs | [IoT Hub overview](https://learn.microsoft.com/en-us/azure/iot-hub/iot-concepts-and-iot-hub) |
 | 🧵 Microsoft Fabric Docs | [What is Microsoft Fabric?](https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview) |
-| 🧪 Free Practice Assessment | [Practice Assessment (AI Skills Navigator)](http://aka.ms/AZ305-PA) · [Legacy Learn assessment — no longer updated](https://aka.ms/AZ305-LearnPA) |
+| 🧪 Free Practice Assessment | [Practice Assessment (AI Skills Navigator)](https://aka.ms/AZ305-PA) · [Legacy Learn assessment — no longer updated](https://aka.ms/AZ305-LearnPA) |
 
 ---
 
 ## ✅ Key Study Tips for Data & Analytics Questions
 
 - 🎯 Know the **three SQL deployment options** and the exact feature gates between them
-- 🔄 Understand when **ADF vs Synapse Pipelines vs Databricks** is the right ETL tool
+- 🔄 Know when to choose **ADF, Synapse Pipelines or Databricks** as the ETL tool
 - 💰 Know **Synapse Serverless vs Dedicated** — the cost model difference is exam-critical
 - 📐 Know **Stream Analytics windowing types** — Tumbling, Hopping, Sliding, Session
 - ⚡ Understand the **IoT Hub tier limits** (Basic vs Standard) — and that **IoT Central is retiring** (no new apps since Sep 23, 2026)
 - 🔐 Know **Databricks Unity Catalog** vs workspace-level security
 - 🛢️ Distinguish SQL **service tiers** (General Purpose / Business Critical / Hyperscale) from **compute tiers** (provisioned / serverless)
 - 🧵 Know where **Microsoft Fabric** (OneLake, mirroring) now replaces older patterns such as Synapse Link
-- 📊 Memorise **SLA values** — scenario questions test availability math
+- 📊 Memorise the **SLA values**, since availability scenarios depend on them:
+  - SQL Database and SQL Managed Instance: 99.99%
+  - SQL Server on VM: 99.9% for a single VM, 99.99% with an Always On availability group across Availability Zones
+  - Azure Databricks: 99.95%
+  - Data Factory, Stream Analytics, Synapse Analytics and IoT Hub: 99.9%
 
 ---
 
@@ -89,9 +93,9 @@ The site includes full-text search, Mermaid diagram rendering, and mobile-friend
 
 It aims for WCAG 2.2 AA: the [accessibility statement](.github/ACCESSIBILITY.md) says what's in place, how it was checked and how to report a barrier.
 
-These notes are designed to be a structured, exam-focused summary of the most important concepts and services baseds on the official [Microsoft AZ-305 Study Guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305) and its criteria.
+These notes are a structured, exam-focused summary of the key data and analytics concepts and services, based on the skills measured in the official [Microsoft AZ-305 study guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305).
 
-Additional study notes maintained by me are also available for those pursuing Microsoft and Azure certifications at the following Landing Page:
+I also maintain study notes for other Microsoft and Azure certifications, all listed on one landing page:
 
 👉 **[🛬 Landing Page: Study Notes](https://marcogrimaldi29.com/study-notes/)**
 
@@ -103,7 +107,7 @@ These notes are maintained by **[Marco Grimaldi](https://www.linkedin.com/in/mar
 
 📍 **Find more content at [🏠 marcogrimaldi29.com](https://marcogrimaldi29.com)**
 
-> The website is continuously updated and based on my personal study notes and experiences. If you have any feedback, suggestions, or corrections, feel free to [reach out](https://marcogrimaldi29.com/contact/)!
+> The website is based on my own study notes and experience, and I update it continuously. If you have any feedback or suggestions, feel free to [reach out](https://marcogrimaldi29.com/contact/)! To report a mistake, see [🐞 Spotted a Mistake?](#-spotted-a-mistake) below.
 
 ---
 
@@ -134,6 +138,6 @@ If these notes helped you prepare for AZ-305, there are a couple of ways to show
 
 The **[Just the Docs](https://github.com/just-the-docs/just-the-docs)** theme is used for a clean, documentation-style layout. Licensed under [MIT](https://opensource.org/license/MIT).
 
-Created with the help of AI. Model used: **[Claude Sonnet 4.6](https://www.anthropic.com/news/claude-sonnet-4-6)**. The content has been reviewed and edited by the author for accuracy and clarity, but may contain errors. Always verify against the latest [Microsoft documentation](https://learn.microsoft.com/en-us/azure/).
+Created with the help of AI. Models used: several versions of **[Claude Sonnet](https://www.anthropic.com/claude/sonnet)** and **[Claude Opus](https://www.anthropic.com/claude/opus)**. The content has been reviewed and edited by the author for accuracy and clarity, but may contain errors. Always verify against the latest [Microsoft documentation](https://learn.microsoft.com/en-us/azure/).
 
 > *Not affiliated with or endorsed by Microsoft.*

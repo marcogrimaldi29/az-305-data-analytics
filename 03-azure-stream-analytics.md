@@ -13,6 +13,8 @@ mermaid: true
 **Serverless real-time stream processing with familiar SQL syntax**
 {: .fs-5 .fw-300 }
 
+[← Back to Home](/az-305-data-analytics/){: .back-to-home }
+
 ---
 
 ## Table of Contents

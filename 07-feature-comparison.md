@@ -13,6 +13,8 @@ mermaid: true
 **The definitive side-by-side reference for AZ-305 data & analytics scenario questions**
 {: .fs-5 .fw-300 }
 
+[← Back to Home](/az-305-data-analytics/){: .back-to-home }
+
 ---
 
 ## Table of Contents
