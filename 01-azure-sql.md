@@ -13,6 +13,8 @@ mermaid: true
 **The Azure relational database family — Database, Managed Instance, and SQL on VM**
 {: .fs-5 .fw-300 }
 
+[← Back to Home](/az-305-data-analytics/){: .back-to-home }
+
 ---
 
 ## Table of Contents

@@ -13,6 +13,8 @@ mermaid: true
 **SaaS analytics platform — one lake, one capacity, every analytics workload**
 {: .fs-5 .fw-300 }
 
+[← Back to Home](/az-305-data-analytics/){: .back-to-home }
+
 ---
 
 ## Table of Contents
